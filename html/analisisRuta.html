@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Análisis de Ruta - Sistema de Abonos</title>
+    <link rel="stylesheet" href="../css/styles.css" />
+    <link rel="stylesheet" href="../css/xForm-sodis.css" />
+    <link rel="stylesheet" href="../css/ventana-modal.css" />
+    <link rel="stylesheet" href="../css/listabx.css" />
+</head>
+<body class="xforsodis">
+    <!-- Barra superior / título -->
+    <header class="topbar">
+        <h1>Sistema de Abonos - Análisis de Ruta</h1>
+        <nav class="roles">
+            <span class="role badge badge-analista">Analista Sensores</span>
+            <span class="role badge badge-caja">Cajero</span>
+            <span class="role badge badge-control">Control Interno</span>
+        </nav>
+    </header>
+
+    <main class="subclasey xforsodis container">
+        <!-- Aquí pondrás el contenido específico para el análisis de ruta -->
+        <section class="card" aria-labelledby="formulario-ruta">
+            <div class="card-header">
+                <h2 id="formulario-ruta">Formulario de Análisis de Ruta</h2>
+            </div>
+            <div class="actions">
+                <form class="form">
+                    <label class="field">
+                        <span>Vehículo (N. INT)</span>
+                        <input type="text" name="num_interno" placeholder="Ej: 123" />
+                    </label>
+                    <label class="field">
+                        <span>Placa</span>
+                        <input type="text" name="placa" placeholder="XXX-000" />
+                    </label>
+                    <label class="field">
+                        <span>Descripción</span>
+                        <textarea name="descripcion" placeholder="Detalle del análisis..."></textarea>
+                    </label>
+                    <div class="grid-2">
+                        <label class="field">
+                            <span>Fecha</span>
+                            <input type="date" name="fecha" />
+                        </label>
+                        <label class="field">
+                            <span>Hora</span>
+                            <input type="time" name="hora" />
+                        </label>
+                    </div>
+                    <div class="drawer-actions">
+                        <button class="btn btn-secondary" type="button">Cancelar</button>
+                        <button class="btn btn-primary" type="submit">Guardar análisis</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <div class="bitacora">
+            <strong>Bitácora:</strong> descargas, subidas y cruces disponibles para auditoría.
+        </div>
+        <small>Prototipo UI • v0.1 (HTML+CSS) • Listo para JS y API</small>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,185 @@
+.cont-listabx {width: 100%; overflow-x: auto; height: 100%; padding-bottom: 10px;}
+
+.listabx
+{
+    /* ----------------------------------------------------------------------------------
+    cont-listab: Ajustar ancho y alto
+    //table: Configurar el ancho mínimo según contenedor padre
+    fila-columnas:  max-content x 29px
+    fila-totales:   max-content x 29px
+    tbody: Configurar altura - (fila-columnas + fila-totales)
+    Totales: Si una columna va sin ancho fijo, calcular el ancho de esta en totales
+    ---------------------------------------------------------------------------------- */
+    /* --------------------------------------- */
+    /* Tabla */
+    max-width: max-content; overflow-x: auto; padding: s0 0 5px 0; display: table;
+
+
+    /* --------------------------------------- */
+    /* Cabecera de tabla */
+    thead {display: table-header-group; line-height: normal;}
+    thead tr {padding: 0 5px; border-radius: 3px;}
+
+    /* --------- */
+    /* Columna de texto */
+    thead tr th {
+        text-align: left; font-family: textoB; font-size: 14px; padding: 4px 3px; border-radius: 3px;
+        background-color: var(--cl-pri3); position: sticky; top: 0;
+    }
+
+    /* --------- */
+    /* Columna con herramienta */
+    thead tr th .btn-null {
+        position: absolute; right: 2px; top: 3px;
+    }
+
+    /* --------- */
+    /* Columna con icono */
+    thead tr th div {
+        width: 100%; height: 100%; display: flex; align-items: center;
+        svg {width: 17px; height: 17px; fill: var(--cl-negro1);}
+    }
+
+
+    /* --------------------------------------- */
+    /* Cuerpo de tabla */
+    tbody {display: table-row-group; line-height: normal;}
+    .cuerpo {overflow-y: auto;}
+    tbody tr {padding: 0 5px; border-radius: 3px; border: solid 1px transparent;}
+
+    /* --------- */
+    /* Celdas de texto y fila totales */
+    tbody tr td {text-align: left; font-family: textoL; font-size: 14px; padding: 2px 3px; border-radius: 3px;}
+    .tbody-total {
+        width: 100%; border-top: solid 1px var(--cl-pri3); position: sticky; bottom: 0;
+        background-color: rgba(255, 255, 255, 0.8);
+    }
+    tbody tr .td-total {font-family: textoR; background-color: var(--cl-pri3);}
+    tbody tr .verde {background-color: #76d7c4;}
+    tbody tr .rojo {background-color: #f1948a;}
+    tbody tr .gris {background-color: var(--cl-gris3);}
+    tbody tr .textoB {font-family: textoB;}
+
+    /* --------- */
+    /* Celdas con botones */
+    tbody tr td button {
+        height: max-content; width: max-content; font-size: 14px; padding: 2px 3px; background-color: transparent;
+        border: none; color: var(--cl-pri2); cursor: pointer; display: flex; justify-content: center;
+        align-items: center; transition: 0.5;
+        svg {fill: var(--cl-pri2); width: 20px; height: 20px;}
+    }
+    tbody tr td button:hover {
+        transform: scale(1.1); color: var(--cl-pri1);
+        svg {fill: var(--cl-pri1);}
+    }
+
+    /* --------- */
+    /* Celdas con select (Obsoleto) */
+    tbody tr td select {
+        border: none; width: 100%; padding: 0; font-family: textoL; font-size: 14px; background-color: transparent;
+        > option {font-size: 12px;}
+    }
+    tbody tr td select:hover {border: none; background-color: var(--cl-pri3);}
+    tbody tr td select:focus {outline: none; background-color: var(--cl-pri3); border: none;}
+
+    /* Celdas con input */
+    tbody tr td .entrada-texto {border: none; width: 100%; padding: 0; font-family: textoL; font-size: 14px; background-color: transparent;}
+    tbody tr td .entrada-texto:hover {border: none; background-color: var(--cl-pri3);}
+    tbody tr td .entrada-texto:focus {outline: none; background-color: var(--cl-pri3); border: none;}
+
+    /* Celdas auto ajustables */
+    tbody tr td .texto-editable-1
+    {
+        border: solid 1px transparent; background-color: transparent; border-radius: 3px; font-size: 14px; width: 100%;
+        min-width: 100%; width: 100%; max-width: 100%;
+        transition: .3s; padding:0; font-family: textoL;
+    }
+    tbody tr td .texto-editable-2
+    {
+        border: solid 1px transparent; background-color: transparent; border-radius: 3px; font-size: 14px;
+        min-width: 100%; width: 100%; max-width: 100%;
+        padding: 0; min-height: 22px; overflow: hidden;
+        resize: none; height: 22px; max-height: max-content; font-family: textoL;
+    }
+    tbody tr td .texto-editable-1:hover, tbody tr td .texto-editable-2:hover {background-color: var(--cl-pri3)}
+    tbody tr td .texto-editable-1:focus, tbody tr td .texto-editable-2:focus {outline: none; background-color: var(--cl-pri3)}
+
+    /* --------- */
+    /* Divs en celdas para iconos y otros */
+    tbody tr div {
+        width: 100%; height: 100%; display: flex; align-items: center;
+        svg {width: 17px; height: 17px;}
+    }
+
+    /* --------- */
+    /* Hover en filas */
+    tbody tr:nth-child(even) {background-color: var(--cl-pri4);}
+    tbody tr:hover td {color: #000; border: solid 1px var(--cl-gris2);}
+
+    /* Fila seleccionada */
+    tbody .seleccionado {
+        background-color: var(--cl-pri25);
+        > td {background-color: transparent;}
+    }
+
+}
+
+
+
+.col-20 {min-width: 20px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 20px;}}
+.col-25 {min-width: 25px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 25px;}}
+.col-30 {min-width: 30px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 30px;}}
+.col-35 {min-width: 35px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 35px;}}
+.col-40 {min-width: 40px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 40px;}}
+.col-45 {min-width: 45px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 45px;}}
+.col-50 {min-width: 50px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 50px;}}
+.col-55 {min-width: 55px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 55px;}}
+.col-60 {min-width: 60px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 60px;}}
+.col-65 {min-width: 65px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 65px;}}
+.col-70 {min-width: 70px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 70px;}}
+.col-75 {min-width: 75px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 75px;}}
+.col-80 {min-width: 80px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 80px;}}
+.col-85 {min-width: 85px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 85px;}}
+.col-90 {min-width: 90px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 90px;}}
+.col-95 {min-width: 95px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 95px;}}
+.col-100 {min-width: 100px; max-width: 100px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 100px;}}
+.col-105 {min-width: 105px; max-width: 105px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 105px;}}
+.col-110 {min-width: 110px; max-width: 110px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 110px;}}
+.col-115 {min-width: 115px; max-width: 115px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 115px;}}
+.col-120 {min-width: 120px; max-width: 120px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 120px;}}
+.col-125 {min-width: 125px; max-width: 125px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 125px;}}
+.col-130 {min-width: 130px; max-width: 130px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 130px;}}
+.col-135 {min-width: 135px; max-width: 135px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 135px;}}
+.col-140 {min-width: 140px; max-width: 140px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 140px;}}
+.col-145 {min-width: 145px; max-width: 145px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 145px;}}
+.col-150 {min-width: 150px; max-width: 150px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 150px;}}
+.col-155 {min-width: 155px; max-width: 155px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 155px;}}
+.col-160 {min-width: 160px; max-width: 160px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 160px;}}
+.col-165 {min-width: 165px; max-width: 165px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 165px;}}
+.col-170 {min-width: 170px; max-width: 170px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 170px;}}
+.col-175 {min-width: 175px; max-width: 175px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 175px;}}
+.col-180 {min-width: 180px; max-width: 180px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 180px;}}
+.col-185 {min-width: 185px; max-width: 185px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 185px;}}
+.col-190 {min-width: 190px; max-width: 190px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 190px;}}
+.col-195 {min-width: 195px; max-width: 195px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 195px;}}
+.col-200 {min-width: 200px; max-width: 200px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 200px;}}
+.col-205 {min-width: 205px; max-width: 205px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 205px;}}
+.col-210 {min-width: 210px; max-width: 210px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 210px;}}
+.col-215 {min-width: 215px; max-width: 215px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 215px;}}
+.col-220 {min-width: 220px; max-width: 220px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 220px;}}
+.col-225 {min-width: 225px; max-width: 225px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 225px;}}
+.col-230 {min-width: 230px; max-width: 230px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 230px;}}
+.col-235 {min-width: 235px; max-width: 235px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 235px;}}
+.col-240 {min-width: 240px; max-width: 240px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 240px;}}
+.col-245 {min-width: 245px; max-width: 245px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 245px;}}
+.col-250 {min-width: 250px; max-width: 250px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 250px;}}
+.col-255 {min-width: 255px; max-width: 255px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 255px;}}
+.col-260 {min-width: 260px; max-width: 260px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 260px;}}
+.col-265 {min-width: 265px; max-width: 265px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 265px;}}
+.col-270 {min-width: 270px; max-width: 270px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 270px;}}
+.col-275 {min-width: 275px; max-width: 275px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 275px;}}
+.col-280 {min-width: 280px; max-width: 280px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 280px;}}
+.col-285 {min-width: 285px; max-width: 285px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 285px;}}
+.col-290 {min-width: 290px; max-width: 290px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 290px;}}
+.col-295 {min-width: 295px; max-width: 295px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 295px;}}
+.col-300 {min-width: 300px; max-width: 300px; .entrada-texto, .texto-editable-1, .texto-editable-2, select {width: 300px;}}

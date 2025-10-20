@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+  <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Sistema de Abonos | Caja & Control</title>
@@ -8,203 +8,416 @@
     <link rel="stylesheet" href="../css/xForm-sodis.css" />
     <link rel="stylesheet" href="../css/ventana-modal.css" />
     <link rel="stylesheet" href="../css/listabx.css" />
-</head>
-<body class="xforsodis"> <!-- Aquí añades la clase xforsodis para aplicar los colores SODIS -->
+    <link rel="stylesheet" href="../css/improvements.css" />
+  </head>
+  <body class="xforsodis">
+    <!-- Aquí añades la clase xforsodis para aplicar los colores SODIS -->
     <!-- Barra superior / título -->
     <header class="topbar">
-        <h1>Sistema de Abonos</h1>
-        <nav class="roles">
-            <a href="cajero.html" class="role badge badge-caja">Cajero</a>
-            <a href="analisisRuta.html" class="role badge badge-analista">Análisis de Ruta</a>
-        </nav>
+      <h1>Sistema de Abonos</h1>
+      <nav class="roles" aria-label="Navegación principal">
+        <a href="analisisRuta.html" class="role badge badge-analista"
+          >Analista Sensores</a
+        >
+        <a href="cajero.html" class="role badge badge-caja">Cajero</a>
+        <span class="role badge badge-control">Inicio</span>
+      </nav>
     </header>
 
-
     <main class="subclasey xforsodis container">
+      <!-- COLUMNA IZQUIERDA: Autorización de abono -->
+      <section class="card" aria-labelledby="autorizacion-title">
+        <div class="card-header">
+          <h2 id="autorizacion-title">Autorización de abono</h2>
+          <div class="actions">
+            <button
+              class="btn btn-primary"
+              data-ui="open-auth-drawer"
+              title="Agregar autorización"
+            >
+              ＋
+            </button>
+          </div>
+        </div>
 
-        <!-- COLUMNA IZQUIERDA: Autorización de abono -->
-        <section class="card" aria-labelledby="autorizacion-title">
-            <div class="card-header">
-            <h2 id="autorizacion-title">Autorización de abono</h2>
-            <div class="actions">
-                <button class="btn btn-primary" data-ui="open-auth-drawer" title="Agregar autorización">＋</button>
-            </div>
-            </div>
+        <div class="table-wrap cont-listabx">
+          <table class="table listabx" aria-describedby="autorizacion-desc">
+            <caption id="autorizacion-desc">
+              Listado de autorizaciones pendientes/emitidas por Analista de
+              Sensores
+            </caption>
+            <thead>
+              <tr>
+                <th>N. INT</th>
+                <th>Descripción</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>123</td>
+                <td>Abono por recargo</td>
+                <td>2025-08-23</td>
+                <td>08:15</td>
+                <td class="col-actions">
+                  <button
+                    class="icon-btn"
+                    title="Eliminar autorización"
+                    data-ui="delete-auth"
+                  >
+                    ✕
+                  </button>
+                </td>
+              </tr>
+              <tr>
+                <td>457</td>
+                <td>Abono por viaje</td>
+                <td>2025-08-23</td>
+                <td>08:32</td>
+                <td class="col-actions">
+                  <button
+                    class="icon-btn"
+                    title="Eliminar autorización"
+                    data-ui="delete-auth"
+                  >
+                    ✕
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="hint">
+            El último agregado aparece arriba • Usa ✕ para eliminar autorización
+          </p>
+        </div>
+      </section>
 
-            <div class="table-wrap cont-listabx">
-            <table class="table listabx" aria-describedby="autorizacion-desc">
-                <caption id="autorizacion-desc">Listado de autorizaciones pendientes/emitidas por Analista de Sensores</caption>
-                <thead>
-                <tr>
-                    <th>N. INT</th>
-                    <th>Descripción</th>
-                    <th>Fecha</th>
-                    <th>Hora</th>
-                    <th class="col-actions">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>123</td>
-                    <td>Abono por recargo</td>
-                    <td>2025-08-23</td>
-                    <td>08:15</td>
-                    <td class="col-actions">
-                    <button class="icon-btn" title="Eliminar autorización" data-ui="delete-auth">✕</button>
-                    </td>
-                </tr>
-                <tr>
-                    <td>457</td>
-                    <td>Abono por viaje</td>
-                    <td>2025-08-23</td>
-                    <td>08:32</td>
-                    <td class="col-actions">
-                    <button class="icon-btn" title="Eliminar autorización" data-ui="delete-auth">✕</button>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <p class="hint">El último agregado aparece arriba • Usa ✕ para eliminar autorización</p>
-            </div>
-        </section>
-
-        <!-- Drawer (queda igual; se abrirá con JS luego) -->
-        <aside class="drawer" aria-labelledby="drawer-title" aria-hidden="true">
-            <div class="drawer-header">
-            <h3 id="drawer-title">Autorización</h3>
-            <button class="icon-btn" data-ui="close-auth-drawer" title="Cancelar creación">✕</button>
-            </div>
-            <form class="form">
-            <div class="grid-2">
-                <label class="field">
-                <span>Vehículo (N. INT)</span>
-                <input type="text" name="num_interno" placeholder="Ej: 123" />
-                </label>
-                <label class="field">
-                <span>Placa (opcional)</span>
-                <input type="text" name="placa" placeholder="XXX-000" />
-                </label>
-            </div>
-
-            <fieldset class="list-radio">
-                <legend>Motivo de autorización</legend>
-                <label><input type="radio" name="motivo" value="abono_por_recargo" /> Abono por recargo</label>
-                <label><input type="radio" name="motivo" value="abono_por_viaje" /> Abono por viaje</label>
-                <label><input type="radio" name="motivo" value="abono_por_atraso" /> Abono por atraso</label>
-                <label><input type="radio" name="motivo" value="abono_por_faltante" /> Abono por faltante</label>
-                <label><input type="radio" name="motivo" value="otro" /> Otro (describir)</label>
-            </fieldset>
-
+      <!-- Drawer (queda igual; se abrirá con JS luego) -->
+      <aside class="drawer" aria-labelledby="drawer-title" aria-hidden="true">
+        <div class="drawer-header">
+          <h3 id="drawer-title">Autorización</h3>
+          <button
+            class="icon-btn"
+            data-ui="close-auth-drawer"
+            title="Cancelar creación"
+          >
+            ✕
+          </button>
+        </div>
+        <form class="form">
+          <div class="grid-2">
             <label class="field">
-                <span>Descripción</span>
-                <textarea name="descripcion" rows="3" placeholder="Detalle de la autorización..."></textarea>
+              <span>Vehículo (N. INT) *</span>
+              <input
+                type="text"
+                name="num_interno"
+                placeholder="Ej: 123"
+                required
+                autocomplete="off"
+                list="vehiculos-list"
+              />
+              <datalist id="vehiculos-list"></datalist>
             </label>
+            <label class="field">
+              <span>Placa *</span>
+              <input
+                type="text"
+                name="placa"
+                placeholder="XXX-000"
+                required
+                autocomplete="off"
+                maxlength="7"
+                pattern="[A-Z]{3}-[0-9]{3}"
+                list="placas-list"
+              />
+              <datalist id="placas-list"></datalist>
+            </label>
+          </div>
 
-            <div class="grid-2">
-                <label class="field">
-                <span>Fecha</span>
-                <input type="date" name="fecha" />
-                </label>
-                <label class="field">
-                <span>Hora</span>
-                <input type="time" name="hora" />
-                </label>
-            </div>
+          <div class="grid-2" id="conductor-info" style="display: none">
+            <label class="field">
+              <span>Pagador por (Conductor)</span>
+              <input
+                type="text"
+                name="conductor_nombre"
+                placeholder="Nombre del conductor"
+                readonly
+              />
+            </label>
+            <label class="field">
+              <span>Cédula</span>
+              <input
+                type="text"
+                name="conductor_cedula"
+                placeholder="Número de cédula"
+                readonly
+              />
+            </label>
+          </div>
 
-            <div class="drawer-actions">
-                <button class="btn btn-secondary" type="button">Cancelar</button>
-                <button class="btn btn-primary" type="submit">Guardar autorización</button>
-            </div>
+          <label class="field">
+            <span>Empresa *</span>
+            <select name="empresa" required>
+              <option value="">Seleccione una empresa</option>
+              <option value="sodis">Sodis</option>
+              <option value="sodetrans">Sodetrans</option>
+              <option value="transdiaz">Transdiaz</option>
+            </select>
+          </label>
 
-            <input type="hidden" name="id" />
-            <input type="hidden" name="vehiculo" />
-            </form>
-        </aside>
+          <label class="field">
+            <span>Motivo de autorización *</span>
+            <select name="motivo" required>
+              <option value="">Seleccione un motivo</option>
+              <option value="abono_por_recargo">Abono por recargo</option>
+              <option value="abono_por_viaje">Abono por viaje</option>
+              <option value="abono_por_atraso">Abono por atraso</option>
+              <option value="abono_por_faltante">Abono por faltante</option>
+              <option value="otro">Otro (describir)</option>
+            </select>
+          </label>
 
-        <!-- COLUMNA DERECHA: Abonos recibidos -->
-        <section class="card" aria-labelledby="abonos-title">
-            <div class="card-header">
-            <h2 id="abonos-title">Abonos recibidos</h2>
-            <div class="filters">
-                <label class="field compact">
-                <span>Fecha</span>
-                <input type="date" name="filtro_fecha" />
-                </label>
-                <button class="btn btn-light" title="Usar la fecha/hora actual">Ahora</button>
-                <button class="btn btn-outline" title="Buscar">🔎</button>
-            </div>
-            </div>
+          <label class="field">
+            <span>Descripción</span>
+            <textarea
+              name="descripcion"
+              rows="3"
+              placeholder="Detalle de la autorización..."
+            ></textarea>
+          </label>
 
-            <div class="table-wrap cont-listabx">
-            <table class="table listabx" aria-describedby="abonos-desc">
-                <caption id="abonos-desc">Registro de abonos en caja</caption>
-                <thead>
-                <tr>
-                    <th>N. INTERNO</th>
-                    <th>DESCRIPCIÓN</th>
-                    <th>Fecha</th>
-                    <th>Hora</th>
-                    <th>Cédula</th>
-                    <th>Nombre</th>
-                    <th>Valor viaje</th>
-                    <th>Valor abono</th>
-                    <th>Faltante</th>
-                    <th>Egreso</th>
-                    <th class="col-actions">Acciones</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                    <td>123</td>
-                    <td>Abono por viaje</td>
-                    <td>2025-08-23</td>
-                    <td>09:05</td>
-                    <td>10.234.567</td>
-                    <td>Juan Pérez</td>
-                    <td>$40.000</td>
-                    <td>$25.000</td>
-                    <td>$15.000</td>
-                    <td><input type="checkbox" aria-label="Egreso confirmado" /></td>
-                    <td class="col-actions">
-                    <button class="icon-btn" title="Editar">✎</button>
-                    <button class="icon-btn" title="Eliminar" data-ui="open-modal">✕</button>
-                    </td>
-                </tr>
-                </tbody>
-                <tfoot>
-                <tr>
-                    <td colspan="7" class="align-right">Totales</td>
-                    <td data-total="abonos">$25.000</td>
-                    <td data-total="faltante">$15.000</td>
-                    <td colspan="2"></td>
-                </tr>
-                </tfoot>
-            </table>
-            </div>
+          <div class="grid-2">
+            <label class="field">
+              <span>Fecha</span>
+              <input type="date" name="fecha" />
+            </label>
+            <label class="field">
+              <span>Hora</span>
+              <input type="time" name="hora" />
+            </label>
+          </div>
 
-            <div class="meta">
-            <div><strong>Cajero:</strong> <span data-bind="cajero_nombre">Nombre</span></div>
-            <div><strong>Fecha/Hora:</strong> <span data-bind="fecha_hora">2025-08-23 09:05</span></div>
-            </div>
+          <label class="field">
+            <span>Bono/Pago *</span>
+            <input
+              type="text"
+              name="valor_pago"
+              placeholder="Ej: 25000"
+              required
+            />
+          </label>
 
-            <div class="signature-block">
-            <h3>Firma del conductor</h3>
-            <div class="signature-pad" aria-label="Área de firma" role="img">
-                <div class="signature-placeholder">✍️ Firma aquí (lápiz óptico)</div>
+          <div class="drawer-actions">
+            <button class="btn btn-secondary" type="button">Cancelar</button>
+            <button class="btn btn-primary" type="submit">
+              Guardar autorización
+            </button>
+          </div>
+
+          <input type="hidden" name="id" />
+          <input type="hidden" name="vehiculo" />
+        </form>
+      </aside>
+
+      <!-- Drawer de Edición de Abono -->
+      <aside
+        class="drawer drawer-edit"
+        aria-labelledby="drawer-edit-title"
+        aria-hidden="true"
+      >
+        <div class="drawer-header">
+          <h3 id="drawer-edit-title">Editar Abono</h3>
+          <button
+            class="icon-btn"
+            data-ui="close-edit-drawer"
+            title="Cancelar edición"
+          >
+            ✕
+          </button>
+        </div>
+        <form class="form" id="edit-abono-form">
+          <div class="grid-2">
+            <label class="field">
+              <span>N. Interno</span>
+              <input type="text" name="edit_num_interno" readonly />
+            </label>
+            <label class="field">
+              <span>Descripción</span>
+              <input type="text" name="edit_descripcion" readonly />
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Fecha</span>
+              <input type="date" name="edit_fecha" readonly />
+            </label>
+            <label class="field">
+              <span>Hora</span>
+              <input type="time" name="edit_hora" readonly />
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Cédula</span>
+              <input type="text" name="edit_cedula" readonly />
+            </label>
+            <label class="field">
+              <span>Nombre</span>
+              <input type="text" name="edit_nombre" readonly />
+            </label>
+          </div>
+
+          <div class="grid-2">
+            <label class="field">
+              <span>Valor viaje *</span>
+              <input
+                type="text"
+                name="edit_valor_viaje"
+                placeholder="Ej: 40000"
+                required
+              />
+            </label>
+            <label class="field">
+              <span>Valor abono *</span>
+              <input
+                type="text"
+                name="edit_valor_abono"
+                placeholder="Ej: 25000"
+                required
+              />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Faltante</span>
+            <input type="text" name="edit_faltante" readonly />
+          </label>
+
+          <div class="drawer-actions">
+            <button
+              class="btn btn-secondary"
+              type="button"
+              data-ui="cancel-edit"
+            >
+              Cancelar
+            </button>
+            <button class="btn btn-primary" type="submit">
+              Actualizar abono
+            </button>
+          </div>
+
+          <input type="hidden" name="edit_row_index" />
+        </form>
+      </aside>
+
+      <!-- COLUMNA DERECHA: Abonos recibidos -->
+      <section class="card" aria-labelledby="abonos-title">
+        <div class="card-header">
+          <h2 id="abonos-title">Abonos recibidos</h2>
+          <div class="filters">
+            <label class="field compact">
+              <span>Fecha</span>
+              <input type="date" name="filtro_fecha" />
+            </label>
+            <button class="btn btn-light" title="Usar la fecha/hora actual">
+              Ahora
+            </button>
+            <button class="btn btn-outline" title="Buscar">🔎</button>
+          </div>
+        </div>
+
+        <div class="table-wrap cont-listabx">
+          <table class="table listabx" aria-describedby="abonos-desc">
+            <caption id="abonos-desc">
+              Registro de abonos en caja
+            </caption>
+            <thead>
+              <tr>
+                <th>N. INTERNO</th>
+                <th>DESCRIPCIÓN</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Cédula</th>
+                <th>Nombre</th>
+                <th>Valor viaje</th>
+                <th>Valor abono</th>
+                <th>Faltante</th>
+                <th>Egreso</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>123</td>
+                <td>Abono por viaje</td>
+                <td>2025-08-23</td>
+                <td>09:05</td>
+                <td>10.234.567</td>
+                <td>Juan Pérez</td>
+                <td>$40.000</td>
+                <td>$25.000</td>
+                <td>$15.000</td>
+                <td>
+                  <input type="checkbox" aria-label="Egreso confirmado" />
+                </td>
+                <td class="col-actions">
+                  <button class="icon-btn" title="Editar" data-ui="edit-abono">
+                    ✎
+                  </button>
+                  <button
+                    class="icon-btn"
+                    title="Eliminar"
+                    data-ui="delete-abono"
+                  >
+                    ✕
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="7" class="align-right">Totales</td>
+                <td data-total="abonos">$25.000</td>
+                <td data-total="faltante">$15.000</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="meta">
+          <div>
+            <strong>Cajero:</strong>
+            <span data-bind="cajero_nombre">Nombre</span>
+          </div>
+          <div>
+            <strong>Fecha/Hora:</strong>
+            <span data-bind="fecha_hora">2025-08-23 09:05</span>
+          </div>
+        </div>
+
+        <div class="signature-block">
+          <h3>Firma del conductor</h3>
+          <div class="signature-pad" aria-label="Área de firma" role="img">
+            <div class="signature-placeholder">
+              ✍️ Firma aquí (lápiz óptico)
             </div>
-            <div class="signature-actions">
-                <button class="btn btn-light" type="button">Limpiar</button>
-                <button class="btn btn-primary" type="button">Guardar firma</button>
-            </div>
-            </div>
-        </section>
+          </div>
+          <div class="signature-actions">
+            <button class="btn btn-light" type="button">Limpiar</button>
+            <button class="btn btn-primary" type="button">Guardar firma</button>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <footer class="foot">
-        <div class="bitacora">
-        <strong>Bitácora:</strong> descargas, subidas y cruces disponibles para auditoría.
-        </div>
-        <small>Prototipo UI • v0.1 (HTML+CSS) • Listo para JS y API</small>
-    </footer>
-</body>
+    <!-- Scripts -->
+    <script src="../js/nav.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/footer.js"></script>
+  </body>
 </html>

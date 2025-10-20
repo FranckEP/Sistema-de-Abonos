@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
+  <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Cajero - Sistema de Abonos</title>
@@ -8,72 +8,77 @@
     <link rel="stylesheet" href="../css/xForm-sodis.css" />
     <link rel="stylesheet" href="../css/ventana-modal.css" />
     <link rel="stylesheet" href="../css/listabx.css" />
-</head>
-<body class="xforsodis">
+    <link rel="stylesheet" href="../css/improvements.css" />
+  </head>
+  <body class="xforsodis">
     <!-- Barra superior / título -->
     <header class="topbar">
-        <h1>Sistema de Abonos - Cajero</h1>
-        <nav class="roles">
-            <span class="role badge badge-analista">Analista Sensores</span>
-            <span class="role badge badge-caja">Cajero</span>
-            <span class="role badge badge-control">Control Interno</span>
-        </nav>
+      <h1>Sistema de Abonos - Cajero</h1>
+      <nav class="roles" aria-label="Navegación principal">
+        <a href="analisisRuta.html" class="role badge badge-analista"
+          >Analista Sensores</a
+        >
+        <span class="role badge badge-caja">Cajero</span>
+        <a href="index.html" class="role badge badge-control">Inicio</a>
+      </nav>
     </header>
 
     <main class="subclasey xforsodis container">
-        <!-- Aquí pondrás el contenido específico para el cajero -->
-        <section class="card" aria-labelledby="abonos-recibidos">
-            <div class="card-header">
-                <h2 id="abonos-recibidos">Abonos recibidos</h2>
-                <div class="filters">
-                    <label class="field compact">
-                        <span>Fecha</span>
-                        <input type="date" name="filtro_fecha" />
-                    </label>
-                    <button class="btn btn-light" title="Usar la fecha/hora actual">Ahora</button>
-                    <button class="btn btn-outline" title="Buscar">🔎</button>
-                </div>
-            </div>
+      <!-- Aquí pondrás el contenido específico para el cajero -->
+      <section class="card" aria-labelledby="abonos-recibidos">
+        <div class="card-header">
+          <h2 id="abonos-recibidos">Abonos recibidos</h2>
+          <div class="filters">
+            <label class="field compact">
+              <span>Fecha</span>
+              <input type="date" name="filtro_fecha" />
+            </label>
+            <button class="btn btn-light" title="Usar la fecha/hora actual">
+              Ahora
+            </button>
+            <button class="btn btn-outline" title="Buscar">🔎</button>
+          </div>
+        </div>
 
-            <div class="table-wrap cont-listabx">
-                <table class="table listabx" aria-describedby="abonos-desc">
-                    <caption id="abonos-desc">Registro de abonos en caja</caption>
-                    <thead>
-                        <tr>
-                            <th>N. INTERNO</th>
-                            <th>DESCRIPCIÓN</th>
-                            <th>Fecha</th>
-                            <th>Hora</th>
-                            <th>Cédula</th>
-                            <th>Nombre</th>
-                            <th>Valor viaje</th>
-                            <th>Valor abono</th>
-                            <th>Faltante</th>
-                            <th>Egreso</th>
-                            <th class="col-actions">Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Aquí se llenará dinámicamente -->
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="7" class="align-right">Totales</td>
-                            <td data-total="abonos">$25.000</td>
-                            <td data-total="faltante">$15.000</td>
-                            <td colspan="2"></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </section>
+        <div class="table-wrap cont-listabx">
+          <table class="table listabx" aria-describedby="abonos-desc">
+            <caption id="abonos-desc">
+              Registro de abonos en caja
+            </caption>
+            <thead>
+              <tr>
+                <th>N. INTERNO</th>
+                <th>DESCRIPCIÓN</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Cédula</th>
+                <th>Nombre</th>
+                <th>Valor viaje</th>
+                <th>Valor abono</th>
+                <th>Faltante</th>
+                <th>Egreso</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Aquí se llenará dinámicamente -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="7" class="align-right">Totales</td>
+                <td data-total="abonos">$25.000</td>
+                <td data-total="faltante">$15.000</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
     </main>
 
-    <footer class="foot">
-        <div class="bitacora">
-            <strong>Bitácora:</strong> descargas, subidas y cruces disponibles para auditoría.
-        </div>
-        <small>Prototipo UI • v0.1 (HTML+CSS) • Listo para JS y API</small>
-    </footer>
-</body>
+    <!-- Scripts -->
+    <script src="../js/nav.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/footer.js"></script>
+  </body>
 </html>

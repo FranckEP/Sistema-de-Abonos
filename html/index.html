@@ -56,36 +56,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>123</td>
-                <td>Abono por recargo</td>
-                <td>2025-08-23</td>
-                <td>08:15</td>
-                <td class="col-actions">
-                  <button
-                    class="icon-btn"
-                    title="Eliminar autorización"
-                    data-ui="delete-auth"
-                  >
-                    ✕
-                  </button>
-                </td>
-              </tr>
-              <tr>
-                <td>457</td>
-                <td>Abono por viaje</td>
-                <td>2025-08-23</td>
-                <td>08:32</td>
-                <td class="col-actions">
-                  <button
-                    class="icon-btn"
-                    title="Eliminar autorización"
-                    data-ui="delete-auth"
-                  >
-                    ✕
-                  </button>
-                </td>
-              </tr>
+              <!-- Las autorizaciones se cargarán dinámicamente desde la base de datos -->
             </tbody>
           </table>
           <p class="hint">
@@ -351,38 +322,13 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>123</td>
-                <td>Abono por viaje</td>
-                <td>2025-08-23</td>
-                <td>09:05</td>
-                <td>10.234.567</td>
-                <td>Juan Pérez</td>
-                <td>$40.000</td>
-                <td>$25.000</td>
-                <td>$15.000</td>
-                <td>
-                  <input type="checkbox" aria-label="Egreso confirmado" />
-                </td>
-                <td class="col-actions">
-                  <button class="icon-btn" title="Editar" data-ui="edit-abono">
-                    ✎
-                  </button>
-                  <button
-                    class="icon-btn"
-                    title="Eliminar"
-                    data-ui="delete-abono"
-                  >
-                    ✕
-                  </button>
-                </td>
-              </tr>
+              <!-- Los abonos se cargarán dinámicamente desde la base de datos -->
             </tbody>
             <tfoot>
               <tr>
                 <td colspan="7" class="align-right">Totales</td>
-                <td data-total="abonos">$25.000</td>
-                <td data-total="faltante">$15.000</td>
+                <td data-total="abonos">$0</td>
+                <td data-total="faltante">$0</td>
                 <td colspan="2"></td>
               </tr>
             </tfoot>
@@ -416,6 +362,7 @@
     </main>
 
     <!-- Scripts -->
+    <script src="../js/api-service.js"></script>
     <script src="../js/nav.js"></script>
     <script src="../js/main.js"></script>
     <script src="../js/footer.js"></script>

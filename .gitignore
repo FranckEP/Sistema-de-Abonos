@@ -1,0 +1,97 @@
+# ====================================
+# Sistema de Abonos - GitIgnore
+# ====================================
+
+# Archivos de entorno (NUNCA subir al repositorio)
+.env
+.env.local
+.env.*.local
+
+# Archivos de configuración con credenciales
+config.local.php
+database.local.php
+
+# Logs
+*.log
+logs/
+php/logs/
+error_log
+php_error.log
+
+# Archivos temporales de Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Archivos temporales de MacOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Archivos temporales de Linux
+*~
+.directory
+
+# IDEs y Editores
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+.phpintel/
+*.swp
+*.swo
+*~
+
+# Dependencias (si usas Composer en el futuro)
+/vendor/
+composer.lock
+
+# Archivos de backup
+*.bak
+*.backup
+*.tmp
+*.old
+
+# Caché
+cache/
+tmp/
+temp/
+
+# Archivos de sesión de PHP
+php/sessions/
+sessions/
+
+# Archivos subidos por usuarios
+uploads/
+files/
+media/
+
+# Base de datos (backups locales)
+*.sql
+*.dump
+*.backup.sql
+
+# Certificados y claves
+*.pem
+*.key
+*.crt
+*.p12
+
+# Archivos de compilación y minificación
+*.min.js
+*.min.css
+dist/
+build/
+
+# Node modules (si agregas frontend build tools)
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# Variables de entorno específicas de IDE
+.env.development.local
+.env.test.local
+.env.production.local

@@ -1,8 +1,17 @@
-// Main JavaScript - Sistema de Abonos
+/**
+ * Sistema de Gestión de Abonos - Empresa de Transporte
+ *
+ * @description Sistema web para gestionar abonos y saldos de conductores.
+ *              Integrado con backend PHP y PostgreSQL.
+ * @version 1.0.0
+ * @date 2025-10-27
+ */
 (function () {
   "use strict";
 
   // ====== DATOS DE EJEMPLO PARA AUTOCOMPLETADO ======
+  // Datos de conductores para autocompletado (simulación)
+  // En producción, estos vendrían de una tabla de conductores
   const vehiculosData = [
     {
       numInterno: "123",
@@ -46,7 +55,24 @@
     },
   ];
 
-  // ====== UTILIDADES ======
+  // ====== VARIABLES GLOBALES ======
+
+  /** @type {Array} Cache de abonos cargados desde la base de datos */
+  let abonosCache = [];
+
+  /** @type {number|null} ID del abono que se está editando */
+  let editandoAbonoId = null;
+
+  /** @type {Array} Cola de notificaciones activas */
+  let notificationQueue = [];
+
+  // ====== FUNCIONES DE UTILIDAD ======
+
+  /**
+   * Formatea un número como moneda colombiana
+   * @param {number} value - Valor a formatear
+   * @returns {string} Valor formateado ($ X.XXX)
+   */
   function formatCurrency(value) {
     return new Intl.NumberFormat("es-CO", {
       style: "currency",
@@ -55,6 +81,11 @@
     }).format(value);
   }
 
+  /**
+   * Formatea una fecha al formato colombiano
+   * @param {Date} date - Fecha a formatear
+   * @returns {string} Fecha formateada (DD/MM/YYYY)
+   */
   function formatDate(date) {
     return new Intl.DateTimeFormat("es-CO", {
       year: "numeric",
@@ -63,6 +94,11 @@
     }).format(date);
   }
 
+  /**
+   * Formatea una hora al formato de 24 horas
+   * @param {Date} date - Fecha con hora a formatear
+   * @returns {string} Hora formateada (HH:MM)
+   */
   function formatTime(date) {
     return new Intl.DateTimeFormat("es-CO", {
       hour: "2-digit",
@@ -71,14 +107,27 @@
     }).format(date);
   }
 
+  /**
+   * Muestra una notificación toast en pantalla
+   * @param {string} message - Mensaje a mostrar
+   * @param {string} type - Tipo de notificación (success|error|info)
+   */
   function showNotification(message, type = "info") {
     // Crear notificación
     const notification = document.createElement("div");
     notification.className = `notification notification-${type}`;
     notification.textContent = message;
+
+    // Calcular posición vertical basada en notificaciones existentes
+    const existingNotifications = document.querySelectorAll(".notification");
+    let topPosition = 80;
+    existingNotifications.forEach((notif) => {
+      topPosition += notif.offsetHeight + 12; // 12px de espacio entre notificaciones
+    });
+
     notification.style.cssText = `
             position: fixed;
-            top: 80px;
+            top: ${topPosition}px;
             right: 20px;
             padding: 16px 24px;
             background: ${
@@ -94,17 +143,45 @@
             z-index: 1001;
             animation: slideIn 0.3s ease;
             font-weight: 500;
+            transition: top 0.3s ease;
         `;
 
     document.body.appendChild(notification);
+    notificationQueue.push(notification);
 
+    // Auto-remover después de 3 segundos
     setTimeout(() => {
       notification.style.animation = "slideOut 0.3s ease";
-      setTimeout(() => notification.remove(), 300);
+      setTimeout(() => {
+        notification.remove();
+        // Remover de la cola
+        const index = notificationQueue.indexOf(notification);
+        if (index > -1) {
+          notificationQueue.splice(index, 1);
+        }
+        // Reposicionar notificaciones restantes
+        reposicionarNotificaciones();
+      }, 300);
     }, 3000);
   }
 
-  // ====== DRAWER (Panel lateral) ======
+  /**
+   * Reposiciona las notificaciones activas después de cerrar una
+   */
+  function reposicionarNotificaciones() {
+    const notifications = document.querySelectorAll(".notification");
+    let topPosition = 80;
+    notifications.forEach((notif) => {
+      notif.style.top = `${topPosition}px`;
+      topPosition += notif.offsetHeight + 12;
+    });
+  }
+
+  // ====== SISTEMA DE DRAWERS (PANELES LATERALES) ======
+
+  /**
+   * Inicializa los drawers (paneles laterales) para autorización y edición
+   */
   function initDrawer() {
     const openBtn = document.querySelector('[data-ui="open-auth-drawer"]');
     const closeBtn = document.querySelector('[data-ui="close-auth-drawer"]');
@@ -209,7 +286,11 @@
     window.closeEditDrawer = closeEditDrawer;
   }
 
-  // ====== AUTOCOMPLETADO ======
+  // ====== SISTEMA DE AUTOCOMPLETADO ======
+
+  /**
+   * Inicializa el autocompletado de vehículos y conductores
+   */
   function initAutocomplete() {
     const numInternoInput = document.querySelector('input[name="num_interno"]');
     const placaInput = document.querySelector('input[name="placa"]');
@@ -270,7 +351,12 @@
     }
   }
 
-  // ====== FORMULARIOS ======
+  // ====== GESTIÓN DE FORMULARIOS ======
+
+  /**
+   * Inicializa los formularios de autorización y edición
+   * Configura validaciones, formatos y eventos
+   */
   function initForms() {
     const authForm = document.querySelector(".drawer form");
     const editForm = document.getElementById("edit-abono-form");
@@ -322,7 +408,7 @@
         });
       }
 
-      authForm.addEventListener("submit", (e) => {
+      authForm.addEventListener("submit", async (e) => {
         e.preventDefault();
 
         const formData = new FormData(authForm);
@@ -337,6 +423,7 @@
           fecha: formData.get("fecha"),
           hora: formData.get("hora"),
           valorPago: formData.get("valor_pago"),
+          valorViaje: formData.get("valor_viaje") || "0",
         };
 
         // Validar campos requeridos
@@ -364,23 +451,23 @@
         }
 
         console.log("Autorización guardada:", data);
-        showNotification("Autorización guardada exitosamente", "success");
 
-        // Agregar a ambas tablas
-        addAuthorizationToTable(data);
-        addToAbonosTable(data);
+        // Guardar en la base de datos
+        const guardado = await guardarAbono(data);
 
-        // Limpiar formulario y cerrar drawer
-        authForm.reset();
-        const conductorInfo = document.getElementById("conductor-info");
-        if (conductorInfo) conductorInfo.style.display = "none";
+        if (guardado) {
+          // Limpiar formulario y cerrar drawer
+          authForm.reset();
+          const conductorInfo = document.getElementById("conductor-info");
+          if (conductorInfo) conductorInfo.style.display = "none";
 
-        const drawer = document.querySelector(".drawer");
-        const overlay = document.querySelector(".drawer-overlay");
-        if (drawer) {
-          drawer.setAttribute("aria-hidden", "true");
-          if (overlay) overlay.classList.remove("active");
-          document.body.style.overflow = "";
+          const drawer = document.querySelector(".drawer");
+          const overlay = document.querySelector(".drawer-overlay");
+          if (drawer) {
+            drawer.setAttribute("aria-hidden", "true");
+            if (overlay) overlay.classList.remove("active");
+            document.body.style.overflow = "";
+          }
         }
       });
 
@@ -496,43 +583,13 @@
     }
   }
 
-  // ====== TABLA DE AUTORIZACIONES ======
-  function addAuthorizationToTable(data) {
-    // Buscar específicamente la tabla de autorizaciones (primera card)
-    const authSection = document.querySelector("section.card");
-    const tbody = authSection?.querySelector("table.listabx tbody");
-    if (!tbody) {
-      console.error("No se encontró la tabla de autorizaciones");
-      return;
-    }
+  // ====== FUNCIONES DE UTILIDAD PARA MAPEO DE DATOS ======
 
-    const row = document.createElement("tr");
-    // Mostrar el motivo de autorización (no la descripción)
-    const motivoTexto = getMotivoText(data.motivo);
-
-    row.innerHTML = `
-            <td>${data.numInterno}</td>
-            <td>${motivoTexto}</td>
-            <td>${data.fecha}</td>
-            <td>${data.hora}</td>
-            <td class="col-actions">
-                <button class="icon-btn" title="Eliminar autorización" data-ui="delete-auth">✕</button>
-            </td>
-        `;
-
-    // Insertar al inicio de la tabla (el último agregado aparece arriba)
-    tbody.insertBefore(row, tbody.firstChild);
-
-    // Agregar evento de eliminación
-    const deleteBtn = row.querySelector('[data-ui="delete-auth"]');
-    deleteBtn.addEventListener("click", () => {
-      if (confirm("¿Está seguro de eliminar esta autorización?")) {
-        row.remove();
-        showNotification("Autorización eliminada", "success");
-      }
-    });
-  }
-
+  /**
+   * Convierte código de motivo a texto legible
+   * @param {string} motivo - Código del motivo
+   * @returns {string} Texto del motivo
+   */
   function getMotivoText(motivo) {
     const motivos = {
       abono_por_recargo: "Abono por recargo",
@@ -544,200 +601,80 @@
     return motivos[motivo] || motivo;
   }
 
-  // ====== TABLA DE ABONOS RECIBIDOS ======
-  function addToAbonosTable(data) {
-    // Buscar la segunda tabla (Abonos recibidos)
-    const sections = document.querySelectorAll("section.card");
-    const abonosSection = sections[1]; // Segunda card
-    const tbody = abonosSection?.querySelector("table.listabx tbody");
-    if (!tbody) {
-      console.error("No se encontró la tabla de abonos recibidos");
-      return;
-    }
+  // ====== GESTIÓN DE BOTONES DE ACCIÓN ======
 
-    const row = document.createElement("tr");
-    // Mostrar el motivo de autorización (no la descripción)
-    const motivoTexto = getMotivoText(data.motivo);
-
-    // Buscar el valor del viaje del vehículo
-    const vehiculo = vehiculosData.find(
-      (v) => v.numInterno === data.numInterno
-    );
-    const valorViajeNum = vehiculo ? parseFloat(vehiculo.valorViaje) : 0;
-    const valorPagoNum = parseFloat(data.valorPago) || 0;
-    const faltanteNum = valorViajeNum - valorPagoNum;
-
-    // Formatear valores como moneda
-    const valorViaje = formatCurrency(valorViajeNum);
-    const valorPago = formatCurrency(valorPagoNum);
-    const faltante = formatCurrency(faltanteNum);
-
-    row.innerHTML = `
-            <td>${data.numInterno}</td>
-            <td>${motivoTexto}</td>
-            <td>${data.fecha}</td>
-            <td>${data.hora}</td>
-            <td>${data.conductorCedula || ""}</td>
-            <td>${data.conductorNombre || ""}</td>
-            <td>${valorViaje}</td>
-            <td>${valorPago}</td>
-            <td>${faltante}</td>
-            <td>
-                <input type="checkbox" aria-label="Egreso confirmado" />
-            </td>
-            <td class="col-actions">
-                <button class="icon-btn" title="Editar" data-ui="edit-abono">✎</button>
-                <button class="icon-btn" title="Eliminar" data-ui="delete-abono">✕</button>
-            </td>
-        `;
-
-    // Insertar al inicio de la tabla
-    tbody.insertBefore(row, tbody.firstChild);
-
-    // Los eventos de eliminación, edición y checkbox se manejan mediante delegación
-    // en las funciones initDeleteButtons() e initEgresoCheckboxes()
-
-    // Recalcular totales
-    calculateTotals();
-  }
-
-  // ====== BOTONES DE ACCIÓN ======
+  /**
+   * Inicializa los event listeners para botones de eliminar y editar
+   * Usa delegación de eventos para elementos dinámicos
+   */
   function initDeleteButtons() {
-    document.addEventListener("click", (e) => {
-      // Eliminar autorización
+    document.addEventListener("click", async (e) => {
+      // Botón de eliminar con clase btn-delete
+      if (e.target.matches(".btn-delete") || e.target.closest(".btn-delete")) {
+        const button = e.target.matches(".btn-delete")
+          ? e.target
+          : e.target.closest(".btn-delete");
+        const abonoId = button.getAttribute("data-id");
+
+        if (abonoId && confirm("¿Está seguro de eliminar este abono?")) {
+          await eliminarAbonoAPI(abonoId);
+        }
+        return;
+      }
+
+      // Botón de editar con clase btn-edit
+      if (e.target.matches(".btn-edit") || e.target.closest(".btn-edit")) {
+        const button = e.target.matches(".btn-edit")
+          ? e.target
+          : e.target.closest(".btn-edit");
+        const abonoId = button.getAttribute("data-id");
+
+        if (abonoId) {
+          await cargarAbonoParaEditar(abonoId);
+        }
+        return;
+      }
+
+      // Eliminar autorización (ahora desde BD)
       if (e.target.matches('[data-ui="delete-auth"]')) {
-        const row = e.target.closest("tr");
-        if (row && confirm("¿Está seguro de eliminar esta autorización?")) {
-          const cells = row.querySelectorAll("td");
-          const numInterno = cells[0]?.textContent;
-          const fecha = cells[2]?.textContent;
-          const hora = cells[3]?.textContent;
+        const button = e.target;
+        const abonoId = button.getAttribute("data-id");
 
-          // Eliminar también de la tabla de abonos recibidos
-          deleteFromAbonosTable(numInterno, fecha, hora);
-
-          row.remove();
-          showNotification("Autorización eliminada", "success");
+        if (abonoId && confirm("¿Está seguro de eliminar esta autorización?")) {
+          await eliminarAbonoAPI(abonoId);
         }
+        return;
       }
 
-      // Eliminar abono
+      // Eliminar abono (ahora desde BD)
       if (e.target.matches('[data-ui="delete-abono"]')) {
-        const row = e.target.closest("tr");
-        if (row && confirm("¿Está seguro de eliminar este abono?")) {
-          const cells = row.querySelectorAll("td");
-          const numInterno = cells[0]?.textContent;
-          const fecha = cells[2]?.textContent;
-          const hora = cells[3]?.textContent;
+        const button = e.target;
+        const abonoId = button.getAttribute("data-id");
 
-          // Eliminar también de la tabla de autorizaciones
-          deleteFromAuthTable(numInterno, fecha, hora);
-
-          row.remove();
-          calculateTotals(); // Recalcular totales después de eliminar
-          showNotification("Abono eliminado", "success");
+        if (abonoId && confirm("¿Está seguro de eliminar este abono?")) {
+          await eliminarAbonoAPI(abonoId);
         }
+        return;
       }
 
-      // Editar abono
+      // Editar abono (ahora desde BD)
       if (e.target.matches('[data-ui="edit-abono"]')) {
-        const row = e.target.closest("tr");
-        if (row) {
-          const cells = row.querySelectorAll("td");
+        const button = e.target;
+        const abonoId = button.getAttribute("data-id");
 
-          // Obtener el formulario de edición
-          const editForm = document.getElementById("edit-abono-form");
-          if (!editForm) return;
-
-          // Limpiar valores previos y formatear
-          const valorViaje = cells[6]?.textContent.replace(/[$.,]/g, "") || "0";
-          const valorAbono = cells[7]?.textContent.replace(/[$.,]/g, "") || "0";
-          const faltante = cells[8]?.textContent.replace(/[$.,]/g, "") || "0";
-
-          // Llenar el formulario con los datos
-          editForm.querySelector('[name="edit_num_interno"]').value =
-            cells[0]?.textContent || "";
-          editForm.querySelector('[name="edit_descripcion"]').value =
-            cells[1]?.textContent || "";
-          editForm.querySelector('[name="edit_fecha"]').value =
-            cells[2]?.textContent || "";
-          editForm.querySelector('[name="edit_hora"]').value =
-            cells[3]?.textContent || "";
-          editForm.querySelector('[name="edit_cedula"]').value =
-            cells[4]?.textContent || "";
-          editForm.querySelector('[name="edit_nombre"]').value =
-            cells[5]?.textContent || "";
-          editForm.querySelector('[name="edit_valor_viaje"]').value =
-            valorViaje;
-          editForm.querySelector('[name="edit_valor_abono"]').value =
-            valorAbono;
-          editForm.querySelector('[name="edit_faltante"]').value =
-            formatCurrency(parseFloat(faltante));
-
-          // Guardar referencia a la fila que se está editando
-          editForm.dataset.editingRow = Array.from(
-            row.parentNode.children
-          ).indexOf(row);
-
-          // Abrir el drawer de edición
-          if (window.openEditDrawer) {
-            window.openEditDrawer();
-          }
+        if (abonoId) {
+          await cargarAbonoParaEditar(abonoId);
         }
+        return;
       }
     });
   }
 
-  // ====== FUNCIONES AUXILIARES DE ELIMINACIÓN ======
-  function deleteFromAuthTable(numInterno, fecha, hora) {
-    const authSection = document.querySelector("section.card");
-    const tbody = authSection?.querySelector("table.listabx tbody");
-    if (!tbody) return;
+  // ====== SISTEMA DE FILTROS ======
 
-    const rows = tbody.querySelectorAll("tr");
-    rows.forEach((row) => {
-      const cells = row.querySelectorAll("td");
-      const rowNumInterno = cells[0]?.textContent;
-      const rowFecha = cells[2]?.textContent;
-      const rowHora = cells[3]?.textContent;
-
-      if (
-        rowNumInterno === numInterno &&
-        rowFecha === fecha &&
-        rowHora === hora
-      ) {
-        row.remove();
-      }
-    });
-  }
-
-  function deleteFromAbonosTable(numInterno, fecha, hora) {
-    const sections = document.querySelectorAll("section.card");
-    const abonosSection = sections[1];
-    const tbody = abonosSection?.querySelector("table.listabx tbody");
-    if (!tbody) return;
-
-    const rows = tbody.querySelectorAll("tr");
-    rows.forEach((row) => {
-      const cells = row.querySelectorAll("td");
-      const rowNumInterno = cells[0]?.textContent;
-      const rowFecha = cells[2]?.textContent;
-      const rowHora = cells[3]?.textContent;
-
-      if (
-        rowNumInterno === numInterno &&
-        rowFecha === fecha &&
-        rowHora === hora
-      ) {
-        row.remove();
-      }
-    });
-
-    // Recalcular totales después de eliminar
-    calculateTotals();
-  }
-
-  // ====== FILTROS DE FECHA ======
+  /**
+   * Inicializa los filtros de fecha y búsqueda
+   */
   function initFilters() {
     const nowBtn = document.querySelector(".filters .btn-light");
     const dateInput = document.querySelector('[name="filtro_fecha"]');
@@ -764,7 +701,12 @@
     }
   }
 
-  // ====== FIRMA DIGITAL ======
+  // ====== SISTEMA DE FIRMA DIGITAL ======
+
+  /**
+   * Inicializa el sistema de firma digital
+   * @todo Implementar canvas para firma real
+   */
   function initSignature() {
     const signaturePad = document.querySelector(".signature-pad");
     const clearBtn = document.querySelector(".signature-actions .btn-light");
@@ -815,7 +757,11 @@
     }
   }
 
-  // ====== CHECKBOX DE EGRESO ======
+  // ====== GESTIÓN DE CHECKBOXES ======
+
+  /**
+   * Inicializa los event listeners para checkboxes de egreso confirmado
+   */
   function initEgresoCheckboxes() {
     // Usar delegación de eventos para checkboxes existentes y futuros
     document.addEventListener("change", (e) => {
@@ -827,11 +773,316 @@
     });
   }
 
-  // ====== TOTALES AUTOMÁTICOS ======
+  // ====== INTEGRACIÓN CON BASE DE DATOS ======
+
+  /**
+   * Carga todos los abonos desde la API REST
+   * @async
+   * @returns {Promise<void>}
+   */
+  async function cargarAbonos() {
+    try {
+      const respuesta = await window.listarAbonos();
+
+      if (respuesta.success && respuesta.data) {
+        // La API devuelve data.abonos, no data directamente
+        const abonos = respuesta.data.abonos || respuesta.data;
+        abonosCache = abonos;
+        renderizarAbonos(abonosCache);
+        calculateTotals();
+        showNotification(`✅ ${abonos.length} abonos cargados`, "success");
+        console.log("✅ Abonos cargados:", abonos);
+      } else {
+        showNotification(
+          respuesta.message || "Error al cargar abonos",
+          "error"
+        );
+        console.error("Error al cargar abonos:", respuesta);
+      }
+    } catch (error) {
+      showNotification("Error de conexión al cargar abonos", "error");
+      console.error("Error:", error);
+    }
+  }
+
+  /**
+   * Renderiza los abonos en las tablas de la interfaz
+   * @param {Array} abonos - Array de objetos de abonos desde la API
+   */
+  function renderizarAbonos(abonos) {
+    // Tabla 1: Autorización de abono (solo en index.html)
+    const tbodyAuth = document.querySelector(
+      "section.card:nth-of-type(1) table.listabx tbody"
+    );
+
+    // Tabla 2: Abonos recibidos (en index.html y cajero.html)
+    const tbodyAbonos =
+      document.querySelector(
+        "section.card:nth-of-type(2) table.listabx tbody"
+      ) || document.querySelector("section.card table.listabx tbody");
+
+    // Llenar tabla de autorizaciones si existe (index.html)
+    if (tbodyAuth) {
+      tbodyAuth.innerHTML = "";
+      abonos.forEach((abono) => {
+        const row = crearFilaAutorizacion(abono);
+        tbodyAuth.appendChild(row);
+      });
+    }
+
+    // Llenar tabla de abonos recibidos
+    if (tbodyAbonos) {
+      tbodyAbonos.innerHTML = "";
+      abonos.forEach((abono, index) => {
+        const row = crearFilaAbono(abono, index + 1);
+        tbodyAbonos.appendChild(row);
+      });
+    } else {
+      console.error("No se encontró el tbody de la tabla de abonos");
+    }
+  }
+
+  /**
+   * Crea una fila HTML para la tabla de autorizaciones
+   * @param {Object} abono - Objeto abono desde la API
+   * @returns {HTMLTableRowElement} Fila de tabla HTML
+   */
+  function crearFilaAutorizacion(abono) {
+    const tr = document.createElement("tr");
+
+    // Extraer hora de la fecha si existe
+    const hora = "08:00"; // Por defecto, ya que no tenemos hora en la BD
+
+    tr.innerHTML = `
+      <td>${abono.cedula_emp || "N/A"}</td>
+      <td>${abono.observacion || "Sin descripción"}</td>
+      <td>${abono.fecha || "N/A"}</td>
+      <td>${hora}</td>
+      <td class="col-actions">
+        <button class="icon-btn" title="Eliminar autorización" data-ui="delete-auth" data-id="${
+          abono.id
+        }">
+          ✕
+        </button>
+      </td>
+    `;
+
+    return tr;
+  }
+
+  /**
+   * Crea una fila HTML completa para la tabla de abonos recibidos
+   * @param {Object} abono - Objeto abono desde la API
+   * @param {number} numero - Número de fila para display
+   * @returns {HTMLTableRowElement} Fila de tabla HTML con todas las columnas
+   */
+  function crearFilaAbono(abono, numero) {
+    const tr = document.createElement("tr");
+
+    // Calcular valores
+    const faltante = parseFloat(abono.saldo) > 0 ? parseFloat(abono.saldo) : 0;
+    const valorPagado =
+      parseFloat(abono.saldo) < 0 ? Math.abs(parseFloat(abono.saldo)) : 0;
+    const valorViaje = faltante + valorPagado;
+
+    // Extraer hora (por defecto 08:00)
+    const hora = "08:00";
+
+    // Buscar conductor en vehiculosData por cédula
+    const conductor = vehiculosData.find(
+      (v) =>
+        parseInt(v.cedula.replace(/\D/g, "")) === parseInt(abono.cedula_emp)
+    );
+
+    const nombreConductor = conductor ? conductor.conductor : "Sin nombre";
+    const numInterno = conductor ? conductor.numInterno : "N/A";
+    const cedulaFormateada = abono.cedula_emp
+      ? abono.cedula_emp.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")
+      : "N/A";
+
+    tr.innerHTML = `
+      <td>${numInterno}</td>
+      <td>${abono.observacion || "Sin descripción"}</td>
+      <td>${abono.fecha || "N/A"}</td>
+      <td>${hora}</td>
+      <td>${cedulaFormateada}</td>
+      <td>${nombreConductor}</td>
+      <td class="text-right">${formatCurrency(valorViaje)}</td>
+      <td class="text-right">${formatCurrency(valorPagado)}</td>
+      <td class="text-right">${formatCurrency(faltante)}</td>
+      <td>
+        <input type="checkbox" ${abono.abono === 1 ? "checked" : ""} 
+               aria-label="Egreso confirmado" 
+               data-abono-id="${abono.id}">
+      </td>
+      <td class="col-actions">
+        <button class="icon-btn" title="Editar" data-ui="edit-abono" data-id="${
+          abono.id
+        }">
+          ✎
+        </button>
+        <button class="icon-btn" title="Eliminar" data-ui="delete-abono" data-id="${
+          abono.id
+        }">
+          ✕
+        </button>
+      </td>
+    `;
+
+    return tr;
+  }
+
+  /**
+   * Guarda un nuevo abono en la base de datos vía API
+   * @async
+   * @param {Object} datosFormulario - Datos del formulario de autorización
+   * @returns {Promise<boolean>} true si se guardó exitosamente
+   */
+  async function guardarAbono(datosFormulario) {
+    try {
+      showNotification("Guardando abono...", "info");
+
+      // Convertir datos del formulario al formato de la API
+      const abonoAPI = window.convertirFormularioAAPI(datosFormulario);
+
+      console.log("Datos a enviar:", abonoAPI);
+
+      const respuesta = await window.crearAbono(abonoAPI);
+
+      if (respuesta.success) {
+        showNotification("Abono guardado exitosamente", "success");
+        await cargarAbonos(); // Recargar lista
+        return true;
+      } else {
+        showNotification(
+          respuesta.message || "Error al guardar abono",
+          "error"
+        );
+        console.error("Error al guardar:", respuesta);
+        return false;
+      }
+    } catch (error) {
+      showNotification("Error de conexión al guardar", "error");
+      console.error("Error:", error);
+      return false;
+    }
+  }
+
+  /**
+   * Actualiza un abono existente en la base de datos
+   * @async
+   * @param {number} id - ID del abono a actualizar
+   * @param {Object} datosFormulario - Datos actualizados del formulario
+   * @returns {Promise<boolean>} true si se actualizó exitosamente
+   */
+  async function actualizarAbono(id, datosFormulario) {
+    try {
+      showNotification("Actualizando abono...", "info");
+
+      const abonoAPI = window.convertirFormularioAAPI(datosFormulario);
+
+      const respuesta = await window.actualizarAbono(id, abonoAPI);
+
+      if (respuesta.success) {
+        showNotification("Abono actualizado exitosamente", "success");
+        await cargarAbonos(); // Recargar lista
+        return true;
+      } else {
+        showNotification(
+          respuesta.message || "Error al actualizar abono",
+          "error"
+        );
+        return false;
+      }
+    } catch (error) {
+      showNotification("Error de conexión al actualizar", "error");
+      console.error("Error:", error);
+      return false;
+    }
+  }
+
+  /**
+   * Elimina un abono de la base de datos
+   * @async
+   * @param {number} id - ID del abono a eliminar
+   * @returns {Promise<boolean>} true si se eliminó exitosamente
+   */
+  async function eliminarAbonoAPI(id) {
+    try {
+      const respuesta = await window.eliminarAbono(id);
+
+      if (respuesta.success) {
+        showNotification("Abono eliminado exitosamente", "success");
+        await cargarAbonos(); // Recargar lista
+        return true;
+      } else {
+        showNotification(respuesta.message || "Error al eliminar", "error");
+        return false;
+      }
+    } catch (error) {
+      showNotification("Error de conexión al eliminar", "error");
+      console.error("Error:", error);
+      return false;
+    }
+  }
+
+  /**
+   * Carga un abono para editar en el drawer de edición
+   * @async
+   * @param {number} id - ID del abono a cargar
+   * @todo Implementar el mapeo completo de campos al formulario
+   */
+  async function cargarAbonoParaEditar(id) {
+    try {
+      const respuesta = await window.buscarAbono(id);
+
+      if (respuesta.success && respuesta.data) {
+        editandoAbonoId = id;
+        const abono = respuesta.data;
+
+        // Abrir drawer de edición
+        const editDrawer = document.querySelector(".drawer-edit");
+        const overlay = document.querySelector(".drawer-overlay");
+
+        if (editDrawer) {
+          // Rellenar formulario con datos del abono
+          const editForm = document.getElementById("edit-abono-form");
+          if (editForm) {
+            // Aquí necesitarías mapear los campos del abono a los campos del formulario
+            // Por ahora, mostramos el drawer
+            editDrawer.setAttribute("aria-hidden", "false");
+            if (overlay) overlay.classList.add("active");
+            document.body.style.overflow = "hidden";
+
+            showNotification("Abono cargado para editar", "info");
+          }
+        }
+      } else {
+        showNotification(respuesta.message || "Error al cargar abono", "error");
+      }
+    } catch (error) {
+      showNotification("Error de conexión al cargar", "error");
+      console.error("Error:", error);
+    }
+  }
+
+  // ====== CÁLCULO DE TOTALES ======
+
+  /**
+   * Calcula los totales de las columnas Valor Abono y Faltante
+   * Compatible con index.html (2 cards) y cajero.html (1 card)
+   */
   function calculateTotals() {
-    // Buscar la tabla de abonos recibidos (segunda tabla)
+    // Buscar la tabla de abonos recibidos
+    // En index.html es la segunda card, en cajero.html es la primera (y única)
     const sections = document.querySelectorAll("section.card");
-    const abonosSection = sections[1];
+    let abonosSection = sections[1]; // Intentar segunda card primero (index.html)
+
+    // Si no hay segunda card, usar la primera (cajero.html)
+    if (!abonosSection) {
+      abonosSection = sections[0];
+    }
+
     const table = abonosSection?.querySelector("table.listabx");
     if (!table) return;
 
@@ -841,12 +1092,25 @@
 
     rows.forEach((row) => {
       const cells = row.querySelectorAll("td");
-      // Columna 7: Valor abono (índice 7), Columna 8: Faltante (índice 8)
+      // Columna 8: Valor abono (índice 7), Columna 9: Faltante (índice 8)
       if (cells.length >= 9) {
-        const abono =
-          parseFloat(cells[7].textContent.replace(/[$.,]/g, "")) || 0;
-        const faltante =
-          parseFloat(cells[8].textContent.replace(/[$.,]/g, "")) || 0;
+        // Extraer el texto, quitar símbolos de moneda y puntos de miles, mantener solo números
+        const abonoText = cells[7]?.textContent.trim() || "0";
+        const faltanteText = cells[8]?.textContent.trim() || "0";
+
+        // Limpiar: remover $, espacios, puntos (miles) y dejar solo números y coma/punto decimal
+        const abonoClean = abonoText
+          .replace(/[$\s]/g, "")
+          .replace(/\./g, "")
+          .replace(/,/g, ".");
+        const faltanteClean = faltanteText
+          .replace(/[$\s]/g, "")
+          .replace(/\./g, "")
+          .replace(/,/g, ".");
+
+        const abono = parseFloat(abonoClean) || 0;
+        const faltante = parseFloat(faltanteClean) || 0;
+
         totalAbonos += abono;
         totalFaltante += faltante;
       }
@@ -860,9 +1124,15 @@
       totalAbonosCell.textContent = formatCurrency(totalAbonos);
     if (totalFaltanteCell)
       totalFaltanteCell.textContent = formatCurrency(totalFaltante);
+
+    console.log("📊 Totales calculados:", { totalAbonos, totalFaltante });
   }
 
-  // ====== ACTUALIZAR FECHA/HORA ACTUAL ======
+  // ====== ACTUALIZACIÓN DE FECHA Y HORA ======
+
+  /**
+   * Actualiza el display de fecha y hora actual
+   */
   function updateCurrentDateTime() {
     const dateTimeElement = document.querySelector('[data-bind="fecha_hora"]');
     if (dateTimeElement) {
@@ -871,7 +1141,11 @@
     }
   }
 
-  // ====== ANIMACIONES CSS ======
+  // ====== ESTILOS DINÁMICOS ======
+
+  /**
+   * Añade estilos CSS para animaciones si no existen
+   */
   function addAnimationStyles() {
     if (!document.getElementById("dynamic-animations")) {
       const style = document.createElement("style");
@@ -890,10 +1164,17 @@
     }
   }
 
-  // ====== INICIALIZACIÓN ======
-  function init() {
+  // ====== INICIALIZACIÓN DEL SISTEMA ======
+
+  /**
+   * Función principal de inicialización
+   * Se ejecuta cuando el DOM está listo
+   * @async
+   */
+  async function init() {
     console.log("🚀 Sistema de Abonos inicializado");
 
+    // Inicializar componentes de UI
     addAnimationStyles();
     initDrawer();
     initForms();
@@ -904,10 +1185,11 @@
     calculateTotals();
     updateCurrentDateTime();
 
+    // Cargar datos desde la base de datos
+    await cargarAbonos();
+
     // Actualizar fecha/hora cada minuto
     setInterval(updateCurrentDateTime, 60000);
-
-    showNotification("Sistema cargado correctamente", "success");
   }
 
   // Inicializar cuando el DOM esté listo

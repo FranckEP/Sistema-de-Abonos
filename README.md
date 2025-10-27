@@ -49,12 +49,14 @@ Front-Empresa/
 ## 🚀 Inicio Rápido
 
 1. Clona el repositorio:
+
 ```bash
-git clone https://github.com/FranckEP/Front-Empresa.git
+git clone <URL_DEL_REPOSITORIO>
 cd Front-Empresa
 ```
 
 2. Abre el archivo principal:
+
 ```bash
 # Abre html/index.html en tu navegador
 ```
@@ -62,18 +64,21 @@ cd Front-Empresa
 ## 💡 Funcionalidades
 
 ### 1. Autorización de Abonos
+
 - Formulario completo con validación
 - Autocompletado de datos del vehículo
 - Formato obligatorio de placa: XXX-000
 - Fecha y hora automáticas
 
 ### 2. Gestión de Abonos
+
 - Tabla sincronizada con autorizaciones
 - Edición de valores de viaje y abono
 - Cálculo automático de faltantes
 - Totales actualizados en tiempo real
 
 ### 3. Validaciones
+
 - ✅ Formato de placa (XXX-000)
 - ✅ Campos numéricos (solo números)
 - ✅ Campos requeridos
@@ -83,13 +88,13 @@ cd Front-Empresa
 
 El sistema incluye 5 vehículos de ejemplo:
 
-| N. INT | Placa | Conductor | Empresa | Valor Viaje |
-|--------|-------|-----------|---------|-------------|
-| 123 | ABC-123 | Juan Pérez | Sodis | $45.000 |
-| 457 | DEF-456 | María García | Sodetrans | $50.000 |
-| 789 | GHI-789 | Carlos Rodríguez | Transdiaz | $48.000 |
-| 321 | JKL-321 | Ana Martínez | Sodis | $42.000 |
-| 654 | MNO-654 | Luis Gómez | Sodetrans | $55.000 |
+| N. INT | Placa   | Conductor        | Empresa   | Valor Viaje |
+| ------ | ------- | ---------------- | --------- | ----------- |
+| 123    | ABC-123 | Juan Pérez       | Sodis     | $45.000     |
+| 457    | DEF-456 | María García     | Sodetrans | $50.000     |
+| 789    | GHI-789 | Carlos Rodríguez | Transdiaz | $48.000     |
+| 321    | JKL-321 | Ana Martínez     | Sodis     | $42.000     |
+| 654    | MNO-654 | Luis Gómez       | Sodetrans | $55.000     |
 
 ## 🎯 Motivos de Autorización
 
@@ -112,36 +117,46 @@ El sistema incluye 5 vehículos de ejemplo:
 - ✅ Safari 11+
 - ✅ Edge 79+
 
-## 📝 Documentación
+## 📝 Documentación Completa
 
-Para más detalles sobre las funcionalidades implementadas, consulta [CAMBIOS.md](CAMBIOS.md)
+Para más detalles técnicos y arquitectura del sistema:
+
+- **📚 [INDICE_DOCUMENTACION.md](INDICE_DOCUMENTACION.md)** - Índice completo de documentación
+- **🔌 [API_DOCUMENTATION.md](API_DOCUMENTATION.md)** - Documentación de la API REST
+- **🗄️ [DATABASE.md](DATABASE.md)** - Estructura de la base de datos PostgreSQL
+- **🏗️ [ARCHITECTURE.md](ARCHITECTURE.md)** - Arquitectura del sistema
+- **🐘 [GUIA_PHP_BACKEND.md](GUIA_PHP_BACKEND.md)** - Guía del backend PHP
+- **📋 [CHANGELOG.md](CHANGELOG.md)** - Historial de cambios
 
 ## 🔄 Flujo de Trabajo
 
 ### Agregar Autorización
+
 ```
-1. Click en botón + → 
-2. Seleccionar vehículo → 
-3. Autocompletar datos → 
-4. Ingresar bono/pago → 
-5. Guardar → 
+1. Click en botón + →
+2. Seleccionar vehículo →
+3. Autocompletar datos →
+4. Ingresar bono/pago →
+5. Guardar →
 6. Aparece en ambas tablas
 ```
 
 ### Editar Abono
+
 ```
-1. Click en ✎ → 
-2. Editar valores → 
-3. Cálculo automático → 
-4. Actualizar → 
+1. Click en ✎ →
+2. Editar valores →
+3. Cálculo automático →
+4. Actualizar →
 5. Totales recalculados
 ```
 
 ### Eliminar Registro
+
 ```
-1. Click en ✕ → 
-2. Confirmar → 
-3. Elimina de ambas tablas → 
+1. Click en ✕ →
+2. Confirmar →
+3. Elimina de ambas tablas →
 4. Recalcula totales
 ```
 
@@ -159,38 +174,6 @@ Para más detalles sobre las funcionalidades implementadas, consulta [CAMBIOS.md
 - Drawers centralizados
 - Overlay con blur
 
-## 📈 Estadísticas
-
-- **Archivos JS:** 3
-- **Funciones:** ~20
-- **Líneas de código:** ~700+
-- **Validaciones:** 6
-- **Tablas sincronizadas:** 2
-
-## 👨‍💻 Desarrollo
-
-Desarrollado con asistencia de GitHub Copilot.
-
-**Fecha:** Octubre 2025
-
 ## 📄 Licencia
 
 Sistema desarrollado para uso interno de SODIS, Sodetrans y Transdiaz.
-
-## 🤝 Contribución
-
-Este es un proyecto de demostración. Para mejoras futuras:
-- Backend con API REST
-- Autenticación de usuarios
-- Base de datos real
-- Exportación a PDF/Excel
-- Dashboard con estadísticas
-
-## 📞 Contacto
-
-- **Email:** franck200402@gmail.com
-- **GitHub:** [@FranckEP](https://github.com/FranckEP)
-
----
-
-**⭐ Si te gusta este proyecto, dale una estrella!**

@@ -4,97 +4,247 @@ Sistema web para gestión de autorizaciones y abonos de transporte para empresas
 
 ## 📋 Descripción
 
-Sistema completo de gestión de autorizaciones de abonos con interfaz moderna, validaciones en tiempo real, sincronización de datos y cálculos automáticos.
+Sistema completo de gestión de autorizaciones de abonos con interfaz moderna, validaciones en tiempo real, sincronización de datos y cálculos automáticos. Incluye módulos para cajeros y analistas de sensores con operaciones CRUD completas.
 
 ## ✨ Características Principales
 
-- ✅ **Formulario de Autorización** con validaciones en tiempo real
-- 🚗 **Autocompletado Inteligente** de vehículos y placas
-- 📊 **Tablas Sincronizadas** (Autorizaciones ↔ Abonos)
-- ✏️ **Sistema de Edición** con cálculos automáticos
+### Dashboard (index.html)
+- 📊 **Estadísticas Generales** - Vista consolidada de abonos y registros
+- 📋 **Últimos Abonos** - Listado de abonos recientes
+- 💰 **Cálculos Automáticos** - Totales y resúmenes en tiempo real
+
+### Módulo de Cajero (cajero.html)
+- ✅ **Autorización de Abonos** con validaciones en tiempo real
+- 🔍 **Búsqueda Avanzada** por placa, fecha o ruta
+- 📊 **Tabla de 8 Columnas** con información detallada
+- 🚗 **Verificación Automática** de abonos existentes
+- ✏️ **Modal de Autorización** simplificado (estándar SODIS)
 - 🔔 **Notificaciones** visuales y responsivas
-- 💰 **Cálculo Automático** de totales y faltantes
-- 🔄 **Sincronización Bidireccional** entre tablas
+- ✅ **Marca Visual** cuando saldo = 0
+
+### Módulo de Analista (analisisRuta.html)
+- 📋 **CRUD Completo** para registros de vehículos (vmov_hev)
+- 🔍 **Búsqueda Combinada** por múltiples criterios
+- 📊 **Tabla de 21 Columnas** con todos los campos
+- ✏️ **Modal de Edición/Creación** con 19 campos editables
+- 💰 **Cálculo Automático de Valor** mediante trigger de base de datos
+- 🔄 **Sincronización en Tiempo Real** con base de datos PostgreSQL
+- 📝 **Validaciones Inteligentes** de campos requeridos
+
+### Características Técnicas
+- 🔐 **API REST** completa para ambas tablas
+- 🗄️ **PostgreSQL 18** como base de datos
+- 🧮 **Fórmula de Cálculo:** `valor = ((timbradas - dcto) * vpasaje) - (bonos * 3000)`
+- 🔄 **Triggers Automáticos** para cálculos en BD
 - 🎨 **Diseño Moderno** con colores corporativos
+- 📱 **Interfaz Responsiva** y fácil de usar
 
 ## 🛠️ Tecnologías
 
-- **HTML5** - Estructura semántica
-- **CSS3** - Estilos y animaciones
-- **JavaScript ES6+** - Lógica del negocio
-- **Vanilla JS** - Sin frameworks
+- **Frontend:**
+  - HTML5 - Estructura semántica
+  - CSS3 - Estilos y animaciones
+  - JavaScript ES6+ - Lógica del negocio
+  - Vanilla JS - Sin frameworks externos
+
+- **Backend:**
+  - PHP 8.0+ - API REST
+  - PostgreSQL 18 - Base de datos
+
+- **Arquitectura:**
+  - API REST con JSON
+  - Separación frontend/backend
+  - Modales estándar SODIS
 
 ## 📁 Estructura del Proyecto
 
 ```
 Front-Empresa/
 ├── html/
-│   ├── index.html          # Página principal (Caja & Control)
-│   ├── cajero.html         # Vista del cajero
-│   └── analisisRuta.html   # Vista del analista
+│   ├── index.html          # Dashboard principal
+│   ├── cajero.html         # Módulo de cajero (Autorizaciones)
+│   └── analisisRuta.html   # Módulo de analista (CRUD completo)
 ├── css/
 │   ├── styles.css          # Estilos principales
-│   ├── improvements.css    # Mejoras y overlay
+│   ├── improvements.css    # Mejoras visuales
 │   ├── listabx.css         # Estilos de tablas
-│   ├── ventana-modal.css   # Modales
+│   ├── ventana-modal.css   # Modales estándar SODIS
 │   └── xForm-sodis.css     # Formularios SODIS
 ├── js/
-│   ├── main.js            # Lógica principal
-│   ├── nav.js             # Navegación inteligente
-│   └── footer.js          # Footer global
-├── CAMBIOS.md             # Documentación detallada
-└── README.md              # Este archivo
+│   ├── main.js             # Lógica principal y dashboard
+│   ├── cajero.js           # Lógica del módulo de cajero
+│   ├── analista.js         # Lógica del módulo de analista
+│   ├── api-service.js      # Servicio API para caja_abonos
+│   ├── api-vmov-service.js # Servicio API para vmov_hev
+│   ├── nav.js              # Navegación inteligente
+│   └── footer.js           # Footer global
+├── php/
+│   ├── config.php          # Configuración de BD
+│   ├── api.php             # API para caja_abonos
+│   └── api_vmov.php        # API para vmov_hev
+├── sql/
+│   └── create_vmov_hev.sql # Script de creación de tabla
+├── docs/
+│   ├── README.md           # Este archivo
+│   ├── DATABASE.md         # Documentación de BD
+│   ├── API_DOCUMENTATION.md# Documentación de API
+│   ├── ARCHITECTURE.md     # Arquitectura del sistema
+│   └── CHANGELOG.md        # Historial de cambios
+└── LIMPIEZA_Y_ACTUALIZACION.md # Resumen de limpieza
 ```
 
 ## 🚀 Inicio Rápido
 
-1. Clona el repositorio:
+### Requisitos Previos
+- PostgreSQL 18.0+
+- PHP 8.0+
+- Servidor web (Apache/Nginx) o PHP built-in server
 
+### Instalación
+
+1. **Clona el repositorio:**
 ```bash
 git clone <URL_DEL_REPOSITORIO>
 cd Front-Empresa
 ```
 
-2. Abre el archivo principal:
-
+2. **Configura la base de datos:**
 ```bash
-# Abre html/index.html en tu navegador
+# Crea la base de datos
+createdb sodedb
+
+# Ejecuta los scripts SQL
+psql -d sodedb -f sql/create_vmov_hev.sql
+# (También crear tabla caja_abonos si no existe)
 ```
+
+3. **Configura la conexión:**
+```bash
+# Copia y edita el archivo de configuración
+cp php/.env.example php/.env
+# Edita php/.env con tus credenciales de BD
+```
+
+4. **Inicia el servidor:**
+```bash
+# Opción 1: PHP built-in server
+cd php
+php -S localhost:8000
+
+# Opción 2: Apache/Nginx
+# Configura el document root apuntando a la carpeta del proyecto
+```
+
+5. **Abre en el navegador:**
+```
+http://localhost:8000/html/index.html
+```
+
+### Estructura de URLs
+- **Dashboard:** `/html/index.html`
+- **Cajero:** `/html/cajero.html`
+- **Analista:** `/html/analisisRuta.html`
+
+### APIs Disponibles
+- **Abonos:** `http://localhost:8000/php/api.php`
+- **Registros:** `http://localhost:8000/php/api_vmov.php`
 
 ## 💡 Funcionalidades
 
-### 1. Autorización de Abonos
+### 1. Dashboard (Inicio)
 
-- Formulario completo con validación
-- Autocompletado de datos del vehículo
-- Formato obligatorio de placa: XXX-000
-- Fecha y hora automáticas
+- Vista general de estadísticas
+- Resumen de abonos recientes
+- Navegación rápida a módulos
 
-### 2. Gestión de Abonos
+### 2. Módulo de Cajero
 
-- Tabla sincronizada con autorizaciones
-- Edición de valores de viaje y abono
-- Cálculo automático de faltantes
-- Totales actualizados en tiempo real
+#### Búsqueda de Registros
+- 🔍 Filtros: Placa, Fecha, Ruta
+- 📋 Botón "Listar Todos"
+- 🔄 Búsqueda combinada
 
-### 3. Validaciones
+#### Autorización de Abonos
+- ✅ Verificación automática de abono existente
+- 📝 Modal simplificado (8 campos)
+- 💰 Validación de valores numéricos
+- ✅ Marca visual cuando saldo = 0
+- 🔔 Notificaciones de éxito/error
 
-- ✅ Formato de placa (XXX-000)
-- ✅ Campos numéricos (solo números)
-- ✅ Campos requeridos
+### 3. Módulo de Analista
+
+#### Gestión Completa de Registros (CRUD)
+- ➕ **Crear:** Nuevo registro con todos los campos
+- ✏️ **Editar:** Modificar registros existentes
+- 🔍 **Leer:** Búsqueda y listado completo
+- ❌ **Eliminar:** Eliminación con confirmación
+
+#### Campos Disponibles (vmov_hev)
+- Placa, Fecha, Grupo, Ruta
+- Timbres (inicio/fin), Viajes, Timbradas
+- Bonos, Descuentos, Transferencias
+- Valor de pasaje, Valor calculado
+- Código empleado, NIT afiliado
+- Pasajeros, Códigos varios
+- Empresa
+
+#### Cálculo Automático
+```
+Fórmula: valor = ((timbradas - dcto) * vpasaje) - (bonos * 3000)
+
+Ejemplo:
+- Timbradas: 40
+- Descuento: 0
+- Valor pasaje: $3,300
+- Bonos: 1
+
+Resultado: ((40 - 0) * 3300) - (1 * 3000) = $129,000
+```
+
+### 4. Validaciones del Sistema
+
+- ✅ Campos requeridos (placa, fecha)
+- ✅ Tipos de datos (números, fechas)
+- ✅ Rangos válidos (viajes ≥ 0, etc.)
 - ✅ Cálculos automáticos
+- ✅ Confirmaciones antes de eliminar
 
-## 📊 Base de Datos Simulada
+## 📊 Base de Datos
 
-El sistema incluye 5 vehículos de ejemplo:
+### Tabla: caja_abonos
+Gestión de abonos autorizados por el cajero.
 
-| N. INT | Placa   | Conductor        | Empresa   | Valor Viaje |
-| ------ | ------- | ---------------- | --------- | ----------- |
-| 123    | ABC-123 | Juan Pérez       | Sodis     | $45.000     |
-| 457    | DEF-456 | María García     | Sodetrans | $50.000     |
-| 789    | GHI-789 | Carlos Rodríguez | Transdiaz | $48.000     |
-| 321    | JKL-321 | Ana Martínez     | Sodis     | $42.000     |
-| 654    | MNO-654 | Luis Gómez       | Sodetrans | $55.000     |
+| Columna        | Tipo          | Descripción                |
+| -------------- | ------------- | -------------------------- |
+| id             | SERIAL        | Identificador único        |
+| cedula_emp     | INTEGER       | Cédula del empleado        |
+| fecha          | DATE          | Fecha del abono            |
+| viajes         | INTEGER       | Número de viajes           |
+| saldo          | NUMERIC(10,2) | Saldo pendiente            |
+| abono          | NUMERIC(10,2) | Monto del abono            |
+| observacion    | TEXT          | Observaciones adicionales  |
+
+### Tabla: vmov_hev
+Registros completos de vehículos y empleados.
+
+| Campo Principal | Tipo           | Descripción                                      |
+| --------------- | -------------- | ------------------------------------------------ |
+| id              | SERIAL         | Identificador único                              |
+| cod_veh         | VARCHAR(20)    | Código del vehículo (placa)                      |
+| fecha           | DATE           | Fecha del registro                               |
+| tim_ini         | **INTEGER**    | Timbre inicial (número, no hora)                 |
+| tim_fin         | **INTEGER**    | Timbre final (número, no hora)                   |
+| timbradas       | INTEGER        | Total de timbradas                               |
+| bonos           | **NUMERIC**    | Valor de bonos (monetario, no cantidad)          |
+| dcto            | **NUMERIC**    | Descuentos aplicados                             |
+| vpasaje         | NUMERIC(10,2)  | Valor del pasaje                                 |
+| valor           | NUMERIC(10,2)  | **Calculado automáticamente por trigger**        |
+| cod_epl         | VARCHAR(20)    | Cédula del empleado                              |
+
+**Nota Importante:** `tim_ini` y `tim_fin` son números de timbre (INTEGER), NO horas.  
+El campo `valor` se calcula automáticamente en cada INSERT/UPDATE mediante trigger de base de datos.
+
+Ver documentación completa en [DATABASE.md](DATABASE.md)
 
 ## 🎯 Motivos de Autorización
 

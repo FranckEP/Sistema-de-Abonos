@@ -117,6 +117,19 @@
     return await apiRequest("listar_por_fecha", "GET", null, { fecha });
   };
 
+  /**
+   * Verificar si ya existe un abono para un empleado en una fecha
+   * @param {number} cedula_emp - Cédula del empleado
+   * @param {string} fecha - Fecha en formato YYYY-MM-DD
+   * @returns {Promise} Resultado con existe: true/false
+   */
+  window.verificarAbonoExistente = async function (cedula_emp, fecha) {
+    return await apiRequest("verificar_abono", "GET", null, {
+      cedula_emp,
+      fecha,
+    });
+  };
+
   // ====== FUNCIONES DE CONVERSIÓN ======
 
   /**

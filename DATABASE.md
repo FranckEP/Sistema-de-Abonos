@@ -37,7 +37,7 @@ Base de datos para gestionar los abonos y saldos de los conductores de la empres
 
 ## 📊 Estructura de la Base de Datos
 
-### **Tabla Principal: `caja_abonos`**
+### **Tabla: `caja_abonos`** (Abonos de Cajero)
 
 ```sql
 CREATE TABLE caja_abonos (
@@ -51,7 +51,7 @@ CREATE TABLE caja_abonos (
 );
 ```
 
-### **Descripción de Columnas**
+### **Descripción de Columnas - caja_abonos**
 
 | Columna         | Tipo          | Restricciones                  | Descripción                          |
 | --------------- | ------------- | ------------------------------ | ------------------------------------ |
@@ -62,6 +62,90 @@ CREATE TABLE caja_abonos (
 | **saldo**       | NUMERIC(10,2) | DEFAULT 0                      | Saldo pendiente (puede ser negativo) |
 | **abono**       | NUMERIC(10,2) | DEFAULT 0                      | Monto del abono realizado            |
 | **observacion** | TEXT          | NULL                           | Comentarios adicionales del cajero   |
+
+---
+
+### **Tabla: `vmov_hev`** (Registros de Vehículos)
+
+```sql
+CREATE TABLE vmov_hev (
+    id SERIAL PRIMARY KEY,
+    cod_veh VARCHAR(20) NOT NULL,
+    fecha DATE NOT NULL,
+    cod_gru VARCHAR(10),
+    cod_rut VARCHAR(10),
+    tim_ini INTEGER,
+    tim_fin INTEGER,
+    viajes INTEGER DEFAULT 0,
+    timbradas INTEGER DEFAULT 0,
+    bonos NUMERIC(10, 2) DEFAULT 0,
+    dcto NUMERIC(10, 2) DEFAULT 0,
+    transfer NUMERIC(10, 2) DEFAULT 0,
+    vpasaje NUMERIC(10, 2) DEFAULT 0,
+    valor NUMERIC(10, 2),
+    cod_epl VARCHAR(20),
+    nit_afi VARCHAR(20),
+    pasajeros INTEGER DEFAULT 0,
+    cod_mvi VARCHAR(10),
+    placa VARCHAR(10),
+    cod_pre VARCHAR(10),
+    completo VARCHAR(1) DEFAULT '0',
+    empresa VARCHAR(100)
+);
+```
+
+### **Descripción de Columnas - vmov_hev**
+
+| Columna        | Tipo           | Restricciones | Descripción                                      |
+| -------------- | -------------- | ------------- | ------------------------------------------------ |
+| **id**         | SERIAL         | PRIMARY KEY   | Identificador único autoincremental              |
+| **cod_veh**    | VARCHAR(20)    | NOT NULL      | Código del vehículo (placa principal)            |
+| **fecha**      | DATE           | NOT NULL      | Fecha del registro                               |
+| **cod_gru**    | VARCHAR(10)    |               | Código de grupo                                  |
+| **cod_rut**    | VARCHAR(10)    |               | Código de ruta                                   |
+| **tim_ini**    | INTEGER        |               | Timbre inicial (número de timbre, no hora)       |
+| **tim_fin**    | INTEGER        |               | Timbre final (número de timbre, no hora)         |
+| **viajes**     | INTEGER        | DEFAULT 0     | Número de viajes del día                         |
+| **timbradas**  | INTEGER        | DEFAULT 0     | Total de timbradas del día                       |
+| **bonos**      | NUMERIC(10, 2) | DEFAULT 0     | Valor en bonos (valor monetario, no cantidad)    |
+| **dcto**       | NUMERIC(10, 2) | DEFAULT 0     | Descuentos aplicados                             |
+| **transfer**   | NUMERIC(10, 2) | DEFAULT 0     | Valor de transferencias                          |
+| **vpasaje**    | NUMERIC(10, 2) | DEFAULT 0     | Valor del pasaje                                 |
+| **valor**      | NUMERIC(10, 2) |               | Valor calculado automáticamente (ver fórmula)    |
+| **cod_epl**    | VARCHAR(20)    |               | Código del empleado (cédula)                     |
+| **nit_afi**    | VARCHAR(20)    |               | NIT del afiliado                                 |
+| **pasajeros**  | INTEGER        | DEFAULT 0     | Número de pasajeros                              |
+| **cod_mvi**    | VARCHAR(10)    |               | Código de movimiento                             |
+| **placa**      | VARCHAR(10)    |               | Placa interna/número                             |
+| **cod_pre**    | VARCHAR(10)    |               | Código de prefijo                                |
+| **completo**   | VARCHAR(1)     | DEFAULT '0'   | Indicador de registro completo (0,1,S,N)         |
+| **empresa**    | VARCHAR(100)   |               | Nombre de la empresa                             |
+
+### **Fórmula de Cálculo Automático**
+
+El campo `valor` se calcula automáticamente mediante un trigger con la siguiente fórmula:
+
+```
+valor = ((timbradas - dcto) * vpasaje) - (bonos * 3000)
+```
+
+**Explicación:**
+- Se restan los descuentos de las timbradas
+- Se multiplica por el valor del pasaje
+- Se resta el valor de los bonos (cada bono vale $3,000)
+
+**Ejemplo:**
+```
+timbradas = 40
+dcto = 0
+vpasaje = 3300
+bonos = 1
+
+valor = ((40 - 0) * 3300) - (1 * 3000)
+valor = (40 * 3300) - 3000
+valor = 132000 - 3000
+valor = 129000
+```
 
 ### **Índices**
 
@@ -170,74 +254,115 @@ ADD CONSTRAINT chk_abono_positivo CHECK (abono >= 0);
 
 ## 🧪 Datos de Prueba
 
-### **Script Completo de Inserción**
+### **Archivo SQL Completo**
 
-```sql
--- ============================================
--- SCRIPT DE DATOS DE PRUEBA
--- Sistema de Abonos - Empresa de Transporte
--- ============================================
+Los datos de prueba están disponibles en el archivo **`datos_prueba.sql`** en la raíz del proyecto.
 
--- Limpiar tabla (solo si es necesario)
--- TRUNCATE TABLE caja_abonos RESTART IDENTITY CASCADE;
+**Características de los datos:**
 
--- Conductor 1: Juan Pérez (Cédula: 10234567)
-INSERT INTO caja_abonos (cedula_emp, fecha, viajes, saldo, abono, observacion) VALUES
-(10234567, '2025-10-26', 1, -5000.00, 0, 'Abono por viaje - Ruta Centro'),
-(10234567, '2025-10-25', 2, 10000.00, 5000.00, 'Pago parcial en efectivo'),
-(10234567, '2025-10-24', 1, -3000.00, 0, 'Viaje adicional'),
-(10234567, '2025-10-23', 3, 15000.00, 10000.00, 'Abono completo');
+- 📊 **75 registros** distribuidos en 9 conductores
+- 💰 **Abonos realistas** con diferentes escenarios de pago
+- 📅 **Rango de fechas:** Del 1 de octubre al 10 de noviembre de 2025
+- 🔄 **Diversos escenarios:**
+  - Conductores con pagos regulares y puntuales
+  - Conductores con deudas acumuladas
+  - Abonos parciales y completos
+  - Pagos con adelantos y propinas
+  - Turnos diurnos y nocturnos
+  - Conductores de tiempo completo y medio tiempo
+  - Liquidaciones quincenales y mensuales
+  - Casos especiales (atrasos, faltantes, recargos)
 
--- Conductor 2: María González (Cédula: 20345678)
-INSERT INTO caja_abonos (cedula_emp, fecha, viajes, saldo, abono, observacion) VALUES
-(20345678, '2025-10-26', 2, -8000.00, 0, 'Dos viajes - Ruta Norte'),
-(20345678, '2025-10-25', 1, 5000.00, 3000.00, 'Abono parcial'),
-(20345678, '2025-10-24', 3, 12000.00, 8000.00, 'Liquidación semanal'),
-(20345678, '2025-10-23', 1, -2000.00, 0, 'Viaje corto');
+### **Ejecutar el Script**
 
--- Conductor 3: Carlos Rodríguez (Cédula: 30456789)
-INSERT INTO caja_abonos (cedula_emp, fecha, viajes, saldo, abono, observacion) VALUES
-(30456789, '2025-10-26', 3, -15000.00, 0, 'Tres viajes - Ruta Sur'),
-(30456789, '2025-10-25', 2, 8000.00, 5000.00, 'Pago en efectivo'),
-(30456789, '2025-10-24', 1, -4000.00, 0, 'Viaje nocturno'),
-(30456789, '2025-10-23', 4, 20000.00, 15000.00, 'Liquidación completa'),
-(30456789, '2025-10-22', 2, 6000.00, 4000.00, 'Abono parcial');
+```bash
+# Opción 1: Desde psql
+psql -U postgres -d sodedb -f datos_prueba.sql
 
--- Conductor 4: Ana Martínez (Cédula: 40567890)
-INSERT INTO caja_abonos (cedula_emp, fecha, viajes, saldo, abono, observacion) VALUES
-(40567890, '2025-10-26', 1, -6000.00, 0, 'Un viaje - Ruta Este'),
-(40567890, '2025-10-25', 3, 12000.00, 8000.00, 'Pago semanal'),
-(40567890, '2025-10-24', 2, -5000.00, 0, 'Dos viajes cortos'),
-(40567890, '2025-10-23', 1, 4000.00, 3000.00, 'Abono en efectivo');
+# Opción 2: Desde línea de comandos
+psql -U postgres -d sodedb < datos_prueba.sql
 
--- Conductor 5: Luis Hernández (Cédula: 50678901)
-INSERT INTO caja_abonos (cedula_emp, fecha, viajes, saldo, abono, observacion) VALUES
-(50678901, '2025-10-26', 2, -10000.00, 0, 'Dos viajes - Ruta Oeste'),
-(50678901, '2025-10-25', 1, 5000.00, 4000.00, 'Pago parcial'),
-(50678901, '2025-10-24', 3, 15000.00, 12000.00, 'Liquidación semanal'),
-(50678901, '2025-10-23', 1, -3000.00, 0, 'Viaje adicional');
+# Opción 3: Copiar y pegar en pgAdmin
+# Abrir datos_prueba.sql y ejecutar en Query Tool
 ```
+
+### **Resumen de Conductores**
+
+| Cédula   | Nombre           | Registros | Total Viajes | Total Saldo | Total Abonos | Deuda Neta |
+| -------- | ---------------- | --------- | ------------ | ----------- | ------------ | ---------- |
+| 10234567 | Juan Pérez       | 12        | 95           | 591,000     | 575,000      | 16,000     |
+| 20345678 | María González   | 12        | 93           | 571,000     | 576,000      | -5,000     |
+| 30456789 | Carlos Rodríguez | 12        | 97           | 593,000     | 585,000      | 8,000      |
+| 40567890 | Ana Martínez     | 12        | 87           | 533,000     | 530,000      | 3,000      |
+| 50678901 | Luis Hernández   | 12        | 108          | 673,000     | 641,000      | 32,000     |
+| 60789012 | Pedro Sánchez    | 3         | 21           | 127,000     | 124,000      | 3,000      |
+| 70890123 | Laura Torres     | 3         | 21           | 129,000     | 124,000      | 5,000      |
+| 80901234 | Roberto Díaz     | 3         | 21           | 127,000     | 128,000      | -1,000     |
+| 90123456 | Patricia Morales | 3         | 24           | 144,000     | 138,000      | 6,000      |
+
+### **Motivos de Abono Incluidos**
+
+El script incluye registros con los siguientes motivos:
+
+1. **Abono por viaje** - Pago regular por viajes realizados (mayoría de casos)
+2. **Abono por recargo** - Incluye adelantos, propinas o pagos adicionales
+3. **Abono por faltante** - Pago de saldos pendientes sin viajes del día
+4. **Abono por atraso** - Casos donde no hubo abono por llegar tarde
 
 ### **Verificación de Datos**
 
 ```sql
 -- Contar registros insertados
 SELECT COUNT(*) FROM caja_abonos;
--- Debe retornar: 21
+-- Debe retornar: 75 registros
 
--- Ver todos los registros
-SELECT * FROM caja_abonos ORDER BY fecha DESC, id;
+-- Ver todos los registros ordenados por fecha
+SELECT * FROM caja_abonos ORDER BY fecha DESC, cedula_emp;
 
--- Ver resumen por conductor
+-- Ver resumen por conductor con deuda neta
 SELECT
     cedula_emp,
     COUNT(*) as total_registros,
     SUM(viajes) as total_viajes,
     SUM(saldo) as saldo_total,
-    SUM(abono) as abonos_total
+    SUM(abono) as abonos_total,
+    SUM(saldo) - SUM(abono) as deuda_pendiente
 FROM caja_abonos
 GROUP BY cedula_emp
 ORDER BY cedula_emp;
+
+-- Ver solo registros con abonos (filtrar los que tienen abono > 0)
+SELECT cedula_emp, fecha, viajes, saldo, abono, observacion
+FROM caja_abonos
+WHERE abono > 0
+ORDER BY fecha DESC, abono DESC
+LIMIT 20;
+
+-- Estadísticas de abonos
+SELECT
+    COUNT(CASE WHEN abono > 0 THEN 1 END) as registros_con_abono,
+    COUNT(CASE WHEN abono = 0 THEN 1 END) as registros_sin_abono,
+    SUM(abono) as total_abonado,
+    ROUND(AVG(CASE WHEN abono > 0 THEN abono END), 2) as promedio_abono,
+    MIN(CASE WHEN abono > 0 THEN abono END) as abono_minimo,
+    MAX(abono) as abono_maximo
+FROM caja_abonos;
+
+-- Distribución por motivo de abono
+SELECT
+    CASE
+        WHEN observacion LIKE '%Abono por viaje%' THEN 'Abono por viaje'
+        WHEN observacion LIKE '%Abono por recargo%' THEN 'Abono por recargo'
+        WHEN observacion LIKE '%Abono por faltante%' THEN 'Abono por faltante'
+        WHEN observacion LIKE '%Abono por atraso%' THEN 'Abono por atraso'
+        ELSE 'Otro'
+    END as motivo,
+    COUNT(*) as cantidad,
+    SUM(abono) as total_abonado
+FROM caja_abonos
+WHERE abono > 0
+GROUP BY motivo
+ORDER BY cantidad DESC;
 ```
 
 ---

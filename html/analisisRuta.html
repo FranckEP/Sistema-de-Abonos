@@ -21,46 +21,381 @@
       </nav>
     </header>
 
-    <main class="subclasey xforsodis container-full">
-      <!-- Aquí pondrás el contenido específico para el análisis de ruta -->
-      <section class="card card-full" aria-labelledby="formulario-ruta">
-        <div class="card-header">
-          <h2 id="formulario-ruta">Formulario de Análisis de Ruta</h2>
+    <main class="cajero-container">
+      <!-- BÚSQUEDA DE MOVIMIENTOS -->
+      <section class="search-section" aria-labelledby="search-title">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+          "
+        >
+          <h2 id="search-title">Buscar Movimientos en vmov_hev</h2>
+          <button
+            type="button"
+            id="btnAgregarMovimiento"
+            class="btn btn-primary"
+            title="Agregar nuevo movimiento"
+          >
+            <span style="font-size: 1.2rem; margin-right: 0.5rem">+</span>
+            Nuevo Movimiento
+          </button>
         </div>
-        <div class="actions">
-          <form class="form">
+
+        <form id="searchForm" class="search-form">
+          <div class="form-grid">
             <label class="field">
-              <span>Vehículo (N. INT)</span>
-              <input type="text" name="num_interno" placeholder="Ej: 123" />
+              <span>Placa (cod_veh)</span>
+              <input
+                type="text"
+                id="searchPlaca"
+                name="placa"
+                placeholder="Ej: ABC-123"
+                maxlength="20"
+              />
             </label>
+
             <label class="field">
-              <span>Placa</span>
-              <input type="text" name="placa" placeholder="XXX-000" />
+              <span>Fecha</span>
+              <input type="date" id="searchFecha" name="fecha" />
             </label>
+
             <label class="field">
-              <span>Descripción</span>
-              <textarea
-                name="descripcion"
-                placeholder="Detalle del análisis..."
-              ></textarea>
+              <span>Número de Ruta (cod_rut)</span>
+              <input
+                type="text"
+                id="searchRuta"
+                name="ruta"
+                placeholder="Ej: R001"
+                maxlength="10"
+              />
             </label>
-            <div class="grid-2">
-              <label class="field">
-                <span>Fecha</span>
-                <input type="date" name="fecha" />
-              </label>
-              <label class="field">
-                <span>Hora</span>
-                <input type="time" name="hora" />
-              </label>
-            </div>
-            <div class="drawer-actions">
-              <button class="btn btn-secondary" type="button">Cancelar</button>
-              <button class="btn btn-primary" type="submit">
-                Guardar análisis
-              </button>
-            </div>
-          </form>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            <button
+              type="button"
+              id="btnLimpiarBusqueda"
+              class="btn btn-outline"
+            >
+              Limpiar
+            </button>
+            <button type="button" id="btnListarTodos" class="btn btn-light">
+              Listar Todos
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RESULTADOS DE BÚSQUEDA -->
+      <section class="results-section card" aria-labelledby="results-title">
+        <div class="card-header">
+          <h2 id="results-title">Registros Encontrados</h2>
+          <span id="resultsCount" class="badge badge-info">0 resultados</span>
+        </div>
+
+        <div class="table-wrap" style="overflow-x: auto">
+          <table
+            class="table table-hover"
+            id="resultsTable"
+            style="min-width: 2000px"
+          >
+            <thead>
+              <tr>
+                <th>Placa</th>
+                <th>Fecha</th>
+                <th>Valor</th>
+                <th>cod_gru</th>
+                <th>cod_rut</th>
+                <th>tim_ini</th>
+                <th>tim_fin</th>
+                <th>viajes</th>
+                <th>timbradas</th>
+                <th>bonos</th>
+                <th>dcto</th>
+                <th>transfer</th>
+                <th>vpasaje</th>
+                <th>cod_epl</th>
+                <th>nit_afi</th>
+                <th>pasajeros</th>
+                <th>cod_mvi</th>
+                <th>cod_pre</th>
+                <th>completo</th>
+                <th>empresa</th>
+                <th class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody">
+              <tr>
+                <td colspan="21" class="text-center loading">
+                  Use los filtros para buscar registros
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MODAL DE EDICIÓN/CREACIÓN -->
+      <section
+        class="cubierta-ventana-modal"
+        id="modalEditarMovimiento"
+        style="display: none"
+      >
+        <div class="cont-ventana-modal-abono" style="max-width: 900px">
+          <button
+            class="btn-null close-modal"
+            type="button"
+            title="Cerrar ventana"
+          >
+            <svg class="icono-g" viewBox="0 -960 960 960">
+              <path
+                d="m322.15-293.08-29.07-29.07L450.92-480 293.08-636.85l29.07-29.07L480-508.08l156.85-157.84 29.07 29.07L508.08-480l157.84 157.85-29.07 29.07L480-450.92 322.15-293.08Z"
+              />
+            </svg>
+          </button>
+          <p class="titulo" id="modalTitulo">Editar Registro</p>
+
+          <div>
+            <form id="formMovimiento" class="form">
+              <input type="hidden" id="mov_id" name="id" />
+              <!-- Grid de 3 columnas para formulario extenso -->
+              <div
+                class="grid-3"
+                style="grid-template-columns: repeat(3, 1fr); gap: 1rem"
+              >
+                <label class="field required">
+                  <span>Placa (cod_veh)</span>
+                  <input
+                    type="text"
+                    id="mov_cod_veh"
+                    name="cod_veh"
+                    required
+                    maxlength="20"
+                  />
+                </label>
+
+                <label class="field required">
+                  <span>Fecha</span>
+                  <input type="date" id="mov_fecha" name="fecha" required />
+                </label>
+
+                <label class="field">
+                  <span>Grupo (cod_gru)</span>
+                  <input
+                    type="text"
+                    id="mov_cod_gru"
+                    name="cod_gru"
+                    maxlength="10"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Ruta (cod_rut)</span>
+                  <input
+                    type="text"
+                    id="mov_cod_rut"
+                    name="cod_rut"
+                    maxlength="10"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Timbre Inicio (tim_ini)</span>
+                  <input
+                    type="number"
+                    id="mov_tim_ini"
+                    name="tim_ini"
+                    min="0"
+                    step="1"
+                    value="0"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Timbre Fin (tim_fin)</span>
+                  <input
+                    type="number"
+                    id="mov_tim_fin"
+                    name="tim_fin"
+                    min="0"
+                    step="1"
+                    value="0"
+                  />
+                </label>
+
+                <label class="field required">
+                  <span>Viajes</span>
+                  <input
+                    type="number"
+                    id="mov_viajes"
+                    name="viajes"
+                    required
+                    min="0"
+                    value="0"
+                  />
+                </label>
+
+                <label class="field required">
+                  <span>Timbradas</span>
+                  <input
+                    type="number"
+                    id="mov_timbradas"
+                    name="timbradas"
+                    required
+                    min="0"
+                    value="0"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Bonos</span>
+                  <input
+                    type="number"
+                    id="mov_bonos"
+                    name="bonos"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Descuento (dcto)</span>
+                  <input
+                    type="number"
+                    id="mov_dcto"
+                    name="dcto"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Transfer</span>
+                  <input
+                    type="number"
+                    id="mov_transfer"
+                    name="transfer"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                  />
+                </label>
+
+                <label class="field required">
+                  <span>Valor Pasaje (vpasaje)</span>
+                  <input
+                    type="number"
+                    id="mov_vpasaje"
+                    name="vpasaje"
+                    required
+                    min="0"
+                    step="0.01"
+                    value="0"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Empleado (cod_epl)</span>
+                  <input
+                    type="text"
+                    id="mov_cod_epl"
+                    name="cod_epl"
+                    maxlength="20"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>NIT Afiliado (nit_afi)</span>
+                  <input
+                    type="text"
+                    id="mov_nit_afi"
+                    name="nit_afi"
+                    maxlength="20"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Pasajeros</span>
+                  <input
+                    type="number"
+                    id="mov_pasajeros"
+                    name="pasajeros"
+                    min="0"
+                    value="0"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Código MVI (cod_mvi)</span>
+                  <input
+                    type="text"
+                    id="mov_cod_mvi"
+                    name="cod_mvi"
+                    maxlength="10"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Código Prefijo (cod_pre)</span>
+                  <input
+                    type="text"
+                    id="mov_cod_pre"
+                    name="cod_pre"
+                    maxlength="10"
+                  />
+                </label>
+
+                <label class="field">
+                  <span>Completo</span>
+                  <select id="mov_completo" name="completo">
+                    <option value="">Seleccione...</option>
+                    <option value="S">Sí</option>
+                    <option value="N">No</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span>Empresa</span>
+                  <input
+                    type="text"
+                    id="mov_empresa"
+                    name="empresa"
+                    maxlength="100"
+                  />
+                </label>
+
+                <label class="field" style="grid-column: span 3">
+                  <span>Valor (calculado automáticamente)</span>
+                  <input
+                    type="text"
+                    id="mov_valor"
+                    name="valor"
+                    readonly
+                    style="
+                      background-color: #f0f9f4;
+                      font-weight: 700;
+                      color: #28a745;
+                    "
+                  />
+                </label>
+              </div>
+
+              <div class="drawer-actions" style="margin-top: 1.5rem">
+                <button type="button" class="btn btn-secondary close-modal">
+                  Cancelar
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  Guardar Cambios
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       </section>
     </main>
@@ -68,6 +403,8 @@
     <!-- Scripts -->
     <script src="../js/nav.js"></script>
     <script src="../js/main.js"></script>
+    <script src="../js/api-vmov-service.js"></script>
+    <script src="../js/analista.js"></script>
     <script src="../js/footer.js"></script>
   </body>
 </html>

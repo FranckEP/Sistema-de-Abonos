@@ -4,7 +4,8 @@
 
 - [Vista General](#-vista-general)
 - [Autenticación](#-autenticación)
-- [Endpoints](#-endpoints)
+- [API de Abonos (caja_abonos)](#-api-de-abonos-caja_abonos)
+- [API de Registros de Vehículos (vmov_hev)](#-api-de-registros-de-vehículos-vmov_hev)
 - [Modelos de Datos](#-modelos-de-datos)
 - [Códigos de Respuesta](#-códigos-de-respuesta)
 - [Ejemplos de Uso](#-ejemplos-de-uso)
@@ -14,10 +15,11 @@
 
 ## 🎯 Vista General
 
-### **Base URL**
+### **Base URLs**
 
 ```
-http://localhost:8000/php/api.php
+http://localhost:8000/php/api.php          # API de Abonos (caja_abonos)
+http://localhost:8000/php/api_vmov.php     # API de Registros de Vehículos (vmov_hev)
 ```
 
 ### **Formato de Respuesta**
@@ -60,7 +62,11 @@ Authorization: Bearer {token}
 
 ---
 
-## 📡 Endpoints
+## 📡 API de Abonos (caja_abonos)
+
+**Base URL:** `http://localhost:8000/php/api.php`
+
+### **Endpoints Disponibles**
 
 ### **1. Listar Abonos**
 
@@ -409,6 +415,352 @@ DELETE /api.php?action=eliminar&id=22
 
 ---
 
+## 📡 API de Registros de Vehículos (vmov_hev)
+
+**Base URL:** `http://localhost:8000/php/api_vmov.php`
+
+### **Endpoints Disponibles**
+
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| GET | `?action=listar` | Listar todos los registros (con paginación) |
+| GET | `?action=buscar&id={id}` | Buscar registro por ID |
+| GET | `?action=buscar_placa&placa={placa}` | Buscar por placa o cod_veh |
+| GET | `?action=buscar_fecha&fecha={fecha}` | Buscar por fecha |
+| GET | `?action=buscar_ruta&ruta={ruta}` | Buscar por código de ruta |
+| GET | `?action=estadisticas` | Obtener estadísticas generales |
+| POST | `?action=crear` | Crear nuevo registro |
+| PUT/POST | `?action=actualizar&id={id}` | Actualizar registro existente |
+| DELETE/POST | `?action=eliminar&id={id}` | Eliminar registro |
+
+---
+
+### **7. Listar Registros de Vehículos**
+
+Lista todos los registros con paginación opcional.
+
+```http
+GET /api_vmov.php?action=listar&page=1&limit=50
+```
+
+#### **Parámetros de Query**
+
+| Parámetro | Tipo | Requerido | Default | Descripción |
+|-----------|------|-----------|---------|-------------|
+| `action` | string | ✅ | - | Debe ser "listar" |
+| `page` | integer | ❌ | 1 | Número de página |
+| `limit` | integer | ❌ | 50 | Registros por página |
+
+#### **Respuesta Exitosa**
+
+```json
+{
+  "success": true,
+  "data": {
+    "data": [
+      {
+        "id": 1,
+        "cod_veh": "BUS001",
+        "fecha": "2025-11-08",
+        "cod_gru": "GRP01",
+        "cod_rut": "R001",
+        "tim_ini": 1001,
+        "tim_fin": 1040,
+        "viajes": 8,
+        "timbradas": 40,
+        "bonos": 1.00,
+        "dcto": 0.00,
+        "transfer": 0.00,
+        "vpasaje": 3300.00,
+        "valor": 129000.00,
+        "cod_epl": "1234567",
+        "nit_afi": "900123456",
+        "pasajeros": 320,
+        "cod_mvi": "MV001",
+        "placa": "ABC123",
+        "cod_pre": "PRE01",
+        "completo": "1",
+        "empresa": "SODIS Ltda"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "limit": 50,
+      "total": 20,
+      "pages": 1
+    }
+  }
+}
+```
+
+---
+
+### **8. Buscar Registro por ID**
+
+Obtiene un registro específico por su ID.
+
+```http
+GET /api_vmov.php?action=buscar&id=1
+```
+
+#### **Parámetros de Query**
+
+| Parámetro | Tipo | Requerido | Descripción |
+|-----------|------|-----------|-------------|
+| `action` | string | ✅ | Debe ser "buscar" |
+| `id` | integer | ✅ | ID del registro |
+
+#### **Respuesta Exitosa**
+
+```json
+{
+  "success": true,
+  "data": {
+    "data": {
+      "id": 1,
+      "cod_veh": "BUS001",
+      "fecha": "2025-11-08",
+      "valor": 129000.00
+      // ... resto de campos
+    }
+  }
+}
+```
+
+#### **Respuesta de Error**
+
+```json
+{
+  "success": false,
+  "error": "Registro no encontrado"
+}
+```
+
+---
+
+### **9. Buscar por Placa**
+
+Busca registros por placa o código de vehículo (búsqueda parcial, case-insensitive).
+
+```http
+GET /api_vmov.php?action=buscar_placa&placa=ABC
+```
+
+#### **Respuesta Exitosa**
+
+```json
+{
+  "success": true,
+  "data": {
+    "data": [
+      { "id": 1, "cod_veh": "BUS001", "placa": "ABC123" },
+      { "id": 2, "cod_veh": "BUS002", "placa": "ABC456" }
+    ],
+    "total": 2
+  }
+}
+```
+
+---
+
+### **10. Buscar por Fecha**
+
+Lista todos los registros de una fecha específica.
+
+```http
+GET /api_vmov.php?action=buscar_fecha&fecha=2025-11-08
+```
+
+#### **Respuesta Exitosa**
+
+```json
+{
+  "success": true,
+  "data": {
+    "data": [
+      { "id": 1, "fecha": "2025-11-08", "cod_veh": "BUS001" }
+    ],
+    "total": 1
+  }
+}
+```
+
+---
+
+### **11. Buscar por Ruta**
+
+Lista todos los registros de una ruta específica.
+
+```http
+GET /api_vmov.php?action=buscar_ruta&ruta=R001
+```
+
+---
+
+### **12. Crear Registro de Vehículo**
+
+Crea un nuevo registro. El campo `valor` se calcula automáticamente mediante trigger.
+
+```http
+POST /api_vmov.php?action=crear
+Content-Type: application/json
+
+{
+  "cod_veh": "BUS003",
+  "fecha": "2025-11-13",
+  "cod_rut": "R001",
+  "tim_ini": 2001,
+  "tim_fin": 2040,
+  "viajes": 8,
+  "timbradas": 40,
+  "bonos": 1,
+  "dcto": 0,
+  "vpasaje": 3300,
+  "cod_epl": "1234567",
+  "placa": "XYZ789",
+  "empresa": "SODIS Ltda"
+}
+```
+
+#### **Body (JSON)**
+
+| Campo | Tipo | Requerido | Descripción |
+|-------|------|-----------|-------------|
+| `cod_veh` | string | ✅ | Código del vehículo |
+| `fecha` | string | ✅ | Fecha (YYYY-MM-DD) |
+| `cod_gru` | string | ❌ | Código de grupo |
+| `cod_rut` | string | ❌ | Código de ruta |
+| `tim_ini` | integer | ❌ | Timbre inicial (número) |
+| `tim_fin` | integer | ❌ | Timbre final (número) |
+| `viajes` | integer | ❌ | Número de viajes (default: 0) |
+| `timbradas` | integer | ❌ | Total de timbradas (default: 0) |
+| `bonos` | number | ❌ | Valor en bonos (default: 0) |
+| `dcto` | number | ❌ | Descuentos (default: 0) |
+| `transfer` | number | ❌ | Transferencias (default: 0) |
+| `vpasaje` | number | ❌ | Valor del pasaje (default: 0) |
+| `cod_epl` | string | ❌ | Cédula del empleado |
+| `nit_afi` | string | ❌ | NIT del afiliado |
+| `pasajeros` | integer | ❌ | Número de pasajeros (default: 0) |
+| `cod_mvi` | string | ❌ | Código de movimiento |
+| `placa` | string | ❌ | Placa interna |
+| `cod_pre` | string | ❌ | Código de prefijo |
+| `completo` | string | ❌ | Indicador '0', '1', 'S', 'N' (default: '0') |
+| `empresa` | string | ❌ | Nombre de la empresa |
+
+**NOTA:** El campo `valor` NO se envía, se calcula automáticamente con la fórmula:
+```
+valor = ((timbradas - dcto) * vpasaje) - (bonos * 3000)
+```
+
+#### **Respuesta Exitosa**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "Registro creado exitosamente",
+    "data": {
+      "id": 21,
+      "cod_veh": "BUS003",
+      "fecha": "2025-11-13",
+      "valor": 129000.00,
+      // ... resto de campos incluyendo valor calculado
+    }
+  }
+}
+```
+
+---
+
+### **13. Actualizar Registro**
+
+Actualiza un registro existente. El `valor` se recalcula automáticamente.
+
+```http
+PUT /api_vmov.php?action=actualizar&id=21
+Content-Type: application/json
+
+{
+  "timbradas": 45,
+  "bonos": 2,
+  "vpasaje": 3500
+}
+```
+
+**NOTA:** Solo se actualizan los campos proporcionados. El `valor` se recalcula automáticamente.
+
+#### **Respuesta Exitosa**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "Registro actualizado exitosamente",
+    "data": {
+      "id": 21,
+      "timbradas": 45,
+      "bonos": 2.00,
+      "vpasaje": 3500.00,
+      "valor": 151500.00  // Recalculado: ((45 - 0) * 3500) - (2 * 3000)
+    }
+  }
+}
+```
+
+---
+
+### **14. Eliminar Registro**
+
+Elimina un registro existente.
+
+```http
+DELETE /api_vmov.php?action=eliminar&id=21
+```
+
+#### **Respuesta Exitosa**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "Registro eliminado exitosamente",
+    "id": 21
+  }
+}
+```
+
+---
+
+### **15. Obtener Estadísticas**
+
+Obtiene estadísticas generales de todos los registros.
+
+```http
+GET /api_vmov.php?action=estadisticas
+```
+
+#### **Respuesta Exitosa**
+
+```json
+{
+  "success": true,
+  "data": {
+    "data": {
+      "total_movimientos": 20,
+      "total_vehiculos": 5,
+      "total_empleados": 4,
+      "valor_total": 2610000.00,
+      "valor_promedio": 130500.00,
+      "total_viajes": 160,
+      "total_timbradas": 800,
+      "total_bonos": 20.00
+    }
+  }
+}
+```
+
+---
+
 ## 📦 Modelos de Datos
 
 ### **Modelo: Abono**
@@ -424,6 +776,74 @@ interface Abono {
   observacion: string | null; // Observaciones del cajero
 }
 ```
+
+### **Validaciones - Abono**
+
+| Campo         | Validación                                          |
+| ------------- | --------------------------------------------------- |
+| `cedula_emp`  | Requerido, debe ser un número entero                |
+| `fecha`       | Formato YYYY-MM-DD, no puede ser futuro             |
+| `viajes`      | Debe ser ≥ 0                                        |
+| `saldo`       | Número decimal con máximo 2 decimales               |
+| `abono`       | Debe ser ≥ 0, número decimal con máximo 2 decimales |
+| `observacion` | Opcional, texto libre (máximo 1000 caracteres)      |
+
+---
+
+### **Modelo: Registro de Vehículo (vmov_hev)**
+
+```typescript
+interface RegistroVehiculo {
+  id: number;              // ID único (generado automáticamente)
+  cod_veh: string;         // Código del vehículo (requerido)
+  fecha: string;           // Fecha en formato YYYY-MM-DD (requerido)
+  cod_gru: string | null;  // Código de grupo
+  cod_rut: string | null;  // Código de ruta
+  tim_ini: number | null;  // Timbre inicial (número de timbre, no hora)
+  tim_fin: number | null;  // Timbre final (número de timbre, no hora)
+  viajes: number;          // Número de viajes del día
+  timbradas: number;       // Total de timbradas del día
+  bonos: number;           // Valor en bonos (monetario)
+  dcto: number;            // Descuentos aplicados
+  transfer: number;        // Valor de transferencias
+  vpasaje: number;         // Valor del pasaje
+  valor: number | null;    // Valor calculado automáticamente (NO enviar en POST/PUT)
+  cod_epl: string | null;  // Código del empleado (cédula)
+  nit_afi: string | null;  // NIT del afiliado
+  pasajeros: number;       // Número de pasajeros
+  cod_mvi: string | null;  // Código de movimiento
+  placa: string | null;    // Placa interna/número
+  cod_pre: string | null;  // Código de prefijo
+  completo: string;        // Indicador '0', '1', 'S', 'N'
+  empresa: string | null;  // Nombre de la empresa
+}
+```
+
+### **Validaciones - Registro de Vehículo**
+
+| Campo | Validación |
+|-------|------------|
+| `cod_veh` | Requerido, máximo 20 caracteres |
+| `fecha` | Requerido, formato YYYY-MM-DD |
+| `tim_ini`, `tim_fin` | INTEGER (número de timbre, NO tipo TIME) |
+| `viajes`, `timbradas`, `pasajeros` | Enteros ≥ 0 |
+| `bonos`, `dcto`, `transfer`, `vpasaje` | NUMERIC(10,2) ≥ 0 |
+| `valor` | Calculado automáticamente, NO enviar en requests |
+| `completo` | Valores válidos: '0', '1', 'S', 'N' |
+
+**FÓRMULA DE CÁLCULO AUTOMÁTICO:**
+```
+valor = ((timbradas - dcto) * vpasaje) - (bonos * 3000)
+```
+
+**Ejemplo:**
+- timbradas = 40
+- dcto = 0
+- vpasaje = 3300
+- bonos = 1
+- **Resultado:** valor = ((40 - 0) × 3300) - (1 × 3000) = 129,000
+
+---
 
 ### **Validaciones**
 
@@ -605,6 +1025,161 @@ fetch(
     console.log(`Abonos del ${data.data.fecha}:`, data.data.abonos);
     console.log(`Total: ${data.data.total}`);
   });
+```
+
+---
+
+### **Ejemplo 8: Crear Registro de Vehículo**
+
+```javascript
+const nuevoRegistro = {
+  cod_veh: "BUS003",
+  fecha: "2025-11-13",
+  cod_rut: "R001",
+  tim_ini: 3001,
+  tim_fin: 3040,
+  viajes: 8,
+  timbradas: 40,
+  bonos: 1,
+  dcto: 0,
+  vpasaje: 3300,
+  cod_epl: "1234567",
+  placa: "XYZ789",
+  empresa: "SODIS Ltda"
+};
+
+fetch("http://localhost:8000/php/api_vmov.php?action=crear", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify(nuevoRegistro),
+})
+  .then((response) => response.json())
+  .then((data) => {
+    if (data.success) {
+      console.log("Registro creado:", data.data.data);
+      console.log("Valor calculado automáticamente:", data.data.data.valor);
+      // valor = ((40 - 0) * 3300) - (1 * 3000) = 129,000
+    } else {
+      console.error("Error:", data.error);
+    }
+  })
+  .catch((error) => console.error("Error de red:", error));
+```
+
+---
+
+### **Ejemplo 9: Buscar Registros por Placa**
+
+```javascript
+const buscarPorPlaca = async (placa) => {
+  try {
+    const response = await fetch(
+      `http://localhost:8000/php/api_vmov.php?action=buscar_placa&placa=${placa}`
+    );
+    const data = await response.json();
+    
+    if (data.success) {
+      console.log(`Encontrados ${data.data.total} registros:`);
+      data.data.data.forEach(reg => {
+        console.log(`- ${reg.cod_veh} / ${reg.placa} - ${reg.fecha}`);
+      });
+    }
+  } catch (error) {
+    console.error("Error:", error);
+  }
+};
+
+buscarPorPlaca("ABC");
+```
+
+---
+
+### **Ejemplo 10: Actualizar Registro (Recálculo Automático)**
+
+```javascript
+// Solo actualizar campos específicos
+const actualizarRegistro = async (id) => {
+  const datosActualizados = {
+    timbradas: 45,  // Cambiar timbradas
+    bonos: 2,       // Cambiar bonos
+    vpasaje: 3500   // Cambiar valor del pasaje
+    // valor NO se envía, se calculará automáticamente
+  };
+
+  try {
+    const response = await fetch(
+      `http://localhost:8000/php/api_vmov.php?action=actualizar&id=${id}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datosActualizados),
+      }
+    );
+
+    const data = await response.json();
+    
+    if (data.success) {
+      console.log("Registro actualizado");
+      console.log("Nuevo valor calculado:", data.data.data.valor);
+      // valor = ((45 - 0) * 3500) - (2 * 3000) = 151,500
+    }
+  } catch (error) {
+    console.error("Error:", error);
+  }
+};
+
+actualizarRegistro(1);
+```
+
+---
+
+### **Ejemplo 11: Obtener Estadísticas**
+
+```javascript
+fetch("http://localhost:8000/php/api_vmov.php?action=estadisticas")
+  .then((response) => response.json())
+  .then((data) => {
+    if (data.success) {
+      const stats = data.data.data;
+      console.log("📊 Estadísticas:");
+      console.log(`Total registros: ${stats.total_movimientos}`);
+      console.log(`Vehículos únicos: ${stats.total_vehiculos}`);
+      console.log(`Valor total: $${stats.valor_total.toLocaleString()}`);
+      console.log(`Promedio: $${stats.valor_promedio.toLocaleString()}`);
+      console.log(`Total viajes: ${stats.total_viajes}`);
+      console.log(`Total timbradas: ${stats.total_timbradas}`);
+    }
+  });
+```
+
+---
+
+### **Ejemplo 12: Búsqueda por Fecha con Fetch**
+
+```javascript
+const buscarPorFecha = async (fecha) => {
+  const url = `http://localhost:8000/php/api_vmov.php?action=buscar_fecha&fecha=${fecha}`;
+  
+  try {
+    const response = await fetch(url);
+    const data = await response.json();
+    
+    if (data.success && data.data.total > 0) {
+      console.log(`Registros del ${fecha}:`);
+      data.data.data.forEach(reg => {
+        console.log(`${reg.cod_veh} - ${reg.viajes} viajes - $${reg.valor}`);
+      });
+    } else {
+      console.log("No hay registros para esa fecha");
+    }
+  } catch (error) {
+    console.error("Error:", error);
+  }
+};
+
+buscarPorFecha("2025-11-08");
 ```
 
 ---
@@ -909,14 +1484,26 @@ if (requestExceedsLimit($userId, $limit, $window)) {
 
 ## 📚 Recursos Adicionales
 
+### **API de Abonos (caja_abonos)**
 - **Código fuente:** `php/api.php`
-- **Configuración:** `php/config.php`
 - **Cliente JS:** `js/api-service.js`
-- **Guía de uso:** `GUIA_PHP_BACKEND.md`
+- **Tabla:** caja_abonos
+
+### **API de Registros de Vehículos (vmov_hev)**
+- **Código fuente:** `php/api_vmov.php`
+- **Cliente JS:** `js/api-vmov-service.js`
+- **Tabla:** vmov_hev
+- **Trigger:** calcular_valor_vmov()
+
+### **Documentación General**
+- **Configuración:** `php/config.php`
 - **Base de datos:** `DATABASE.md`
+- **Guía backend:** `GUIA_PHP_BACKEND.md`
+- **Arquitectura:** `ARCHITECTURE.md`
+- **Changelog:** `CHANGELOG.md`
 
 ---
 
-**Última actualización:** 27 de octubre de 2025  
-**Versión API:** 1.0  
-**Compatibilidad:** PHP 8.2+, PostgreSQL 14+
+**Última actualización:** 13 de noviembre de 2025  
+**Versión API:** 1.2.0  
+**Compatibilidad:** PHP 8.0+, PostgreSQL 18.0

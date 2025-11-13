@@ -782,6 +782,12 @@
    */
   async function cargarAbonos() {
     try {
+      // Verificar que la función de API esté disponible
+      if (typeof window.listarAbonos !== "function") {
+        console.warn("⚠️ Función window.listarAbonos no disponible aún");
+        return;
+      }
+
       const respuesta = await window.listarAbonos();
 
       if (respuesta.success && respuesta.data) {
@@ -1164,6 +1170,120 @@
     }
   }
 
+  // ====== DASHBOARD ======
+
+  /**
+   * Cargar estadísticas del dashboard
+   * @async
+   */
+  async function cargarDashboard() {
+    try {
+      // Verificar que la función de API esté disponible
+      if (
+        typeof dashboardAPI === "undefined" ||
+        typeof dashboardAPI.obtenerEstadisticas !== "function"
+      ) {
+        console.warn("⚠️ dashboardAPI no disponible aún");
+        return;
+      }
+
+      // Obtener estadísticas desde la API
+      const response = await dashboardAPI.obtenerEstadisticas();
+      const data = response.data;
+
+      // Actualizar tarjetas de estadísticas
+      const totalAbonosEl = document.getElementById("totalAbonos");
+      const valorTotalEl = document.getElementById("valorTotalAbonos");
+
+      if (totalAbonosEl) {
+        totalAbonosEl.textContent = data.total_abonos || "0";
+      }
+
+      if (valorTotalEl) {
+        valorTotalEl.textContent = formatCurrency(data.valor_total_abonos || 0);
+      }
+
+      // Renderizar últimos abonos en la tabla
+      const tbody = document.getElementById("ultimosAbonosTable");
+      if (!tbody) return;
+
+      tbody.innerHTML = "";
+
+      if (!data.ultimos_abonos || data.ultimos_abonos.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center">No hay abonos registrados</td>
+          </tr>
+        `;
+        return;
+      }
+
+      // Crear filas para cada abono
+      data.ultimos_abonos.forEach((abono) => {
+        const tr = document.createElement("tr");
+
+        // Formatear fecha para mostrar solo DD/MM/YYYY
+        let fechaFormateada = "-";
+        if (abono.fecha) {
+          const fecha = new Date(abono.fecha);
+          fechaFormateada = fecha.toLocaleDateString("es-CO", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+          });
+        }
+
+        tr.innerHTML = `
+          <td>${abono.id}</td>
+          <td><strong>${abono.cedula_emp || "-"}</strong></td>
+          <td>${fechaFormateada}</td>
+          <td><span style="background: #e3f2fd; padding: 0.25rem 0.75rem; border-radius: 12px; display: inline-block;">${
+            abono.viajes || 0
+          }</span></td>
+          <td>${formatCurrency(abono.saldo || 0)}</td>
+          <td><strong style="color: #28a745;">${formatCurrency(
+            abono.abono || 0
+          )}</strong></td>
+          <td style="color: #6c757d; font-size: 0.95rem;">${
+            abono.observacion || "-"
+          }</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      console.log("✅ Dashboard cargado exitosamente");
+    } catch (error) {
+      console.error("❌ Error al cargar dashboard:", error);
+
+      // Mostrar error en las tarjetas
+      const totalAbonosEl = document.getElementById("totalAbonos");
+      const valorTotalEl = document.getElementById("valorTotalAbonos");
+
+      if (totalAbonosEl) {
+        totalAbonosEl.innerHTML = '<span class="loading">Error</span>';
+      }
+
+      if (valorTotalEl) {
+        valorTotalEl.innerHTML = '<span class="loading">Error</span>';
+      }
+
+      // Mostrar error en la tabla
+      const tbody = document.getElementById("ultimosAbonosTable");
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="text-center" style="color: var(--cl-error);">
+              Error al cargar estadísticas. Por favor, recargue la página.
+            </td>
+          </tr>
+        `;
+      }
+
+      // Mostrar notificación al usuario
+      showNotification("Error al cargar estadísticas del dashboard", "error");
+    }
+  }
+
   // ====== INICIALIZACIÓN DEL SISTEMA ======
 
   /**
@@ -1184,6 +1304,9 @@
     initEgresoCheckboxes();
     calculateTotals();
     updateCurrentDateTime();
+
+    // Cargar dashboard (estadísticas)
+    await cargarDashboard();
 
     // Cargar datos desde la base de datos
     await cargarAbonos();

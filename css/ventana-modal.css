@@ -16,32 +16,117 @@ ESTRUCTURA HTML:
 
 ------------------------------------------------------------------------------- */
 
-
-
 /* Estilo básico cubierta para ventana modal */
-.cubierta-ventana-modal
-{
-    position: fixed; display: flex; justify-content: center; align-items: center;
-    width: 100%; height: 100%; padding: 5px;
-    /* --------------------------------------------------------------------- */
-    > div {                             /* Contenedor ventana modal */
-        position: relative; padding: 10px; background-color: var(--cl-blanco);
-        height: calc(max-content + 20px); border-radius: 3px; border: solid 1px var(--cl-gris2);
-        box-shadow: 0px 0px 3px 0px var(--cl-gris3);
-        /* width: 340px; */                   /* Ancho predeterminado de la ventana */
-        /* ----------------------------------------------------------------- */
-        > button:nth-of-type(1) {       /* Botón cerrar ventana modal */
-            position: absolute; top: 6px; right: 10px;
-        }
-        > button:nth-of-type(2) {       /* Botón ir a ventana anterior */
-            position: absolute; top: 9px; left: 10px;
-        }
-        .titulo {                       /* Titulo ventana modal */
-            text-align: center; font-family: textoB;
-        }
-        div {width: 100%; /* margin-top: 10px; */}
+.cubierta-ventana-modal {
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 5px;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  background-color: rgba(0, 0, 0, 0.5);
+  /* --------------------------------------------------------------------- */
+  > div {
+    /* Contenedor ventana modal */
+    position: relative;
+    padding: 10px;
+    background-color: var(--cl-blanco);
+    height: calc(max-content + 20px);
+    border-radius: 3px;
+    border: solid 1px var(--cl-gris2);
+    box-shadow: 0px 0px 3px 0px var(--cl-gris3);
+    /* width: 340px; */ /* Ancho predeterminado de la ventana */
+    /* ----------------------------------------------------------------- */
+    > button:nth-of-type(1) {
+      /* Botón cerrar ventana modal */
+      position: absolute;
+      top: 6px;
+      right: 10px;
     }
+    > button:nth-of-type(2) {
+      /* Botón ir a ventana anterior */
+      position: absolute;
+      top: 9px;
+      left: 10px;
+    }
+    .titulo {
+      /* Titulo ventana modal */
+      text-align: center;
+      font-family: textoB;
+    }
+    div {
+      width: 100%; /* margin-top: 10px; */
+    }
+  }
 }
 
 /* Ajuste tamaño de la cubierta al tamaño del contenido */
-.cont-max-contenido {width: max-content; height: max-content;}
+.cont-max-contenido {
+  width: max-content;
+  height: max-content;
+}
+
+/* Modal de autorización de abono - diseño simple y compacto */
+.cont-ventana-modal-abono {
+  width: 90%;
+  max-width: 650px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+.cont-ventana-modal-abono .grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.cont-ventana-modal-abono .full-width {
+  grid-column: 1 / -1;
+}
+
+.cont-ventana-modal-abono .drawer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--cl-gris2);
+}
+
+.cont-ventana-modal-abono .drawer-actions button {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  min-width: 120px;
+}
+
+.cont-ventana-modal-abono input[readonly],
+.cont-ventana-modal-abono input:read-only {
+  background-color: #f8f9fa;
+  cursor: not-allowed;
+  border-color: var(--cl-gris2);
+  color: #495057;
+}
+
+.cont-ventana-modal-abono .highlight-value {
+  background-color: #fff3cd;
+  font-weight: 600;
+  color: #856404;
+  border-color: #ffc107;
+}
+
+.cont-ventana-modal-abono select,
+.cont-ventana-modal-abono input,
+.cont-ventana-modal-abono textarea {
+  font-size: 0.95rem;
+}
+
+.cont-ventana-modal-abono .field.required > span::after {
+  content: " *";
+  color: #dc3545;
+}

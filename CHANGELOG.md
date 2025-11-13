@@ -7,6 +7,73 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ---
 
+## [1.2.0] - 2025-01-31
+
+### ✅ Añadido
+
+#### **Módulo de Analista de Sensores**
+- ✅ Nueva página `analisisRuta.html` con CRUD completo
+- ✅ Tabla de 21 columnas mostrando todos los campos de `vmov_hev`
+- ✅ Modal de creación/edición con 19 campos editables
+- ✅ Búsqueda combinada por placa, fecha y ruta
+- ✅ Operaciones: Crear, Leer, Actualizar, Eliminar
+- ✅ API REST completa para tabla `vmov_hev`
+
+#### **Documentación**
+- ✅ `LIMPIEZA_Y_ACTUALIZACION.md` - Resumen completo de limpieza
+- ✅ Actualización de `DATABASE.md` con tabla `vmov_hev`
+- ✅ Actualización de `README.md` con nuevas funcionalidades
+
+### 🔄 Cambiado
+
+#### **Correcciones Críticas de Base de Datos**
+- ⚠️ **IMPORTANTE:** Corrección de tipos de datos en `vmov_hev`
+  - `tim_ini` y `tim_fin`: TIME → **INTEGER** (números de timbre, no horas)
+  - `bonos`, `dcto`, `transfer`: INTEGER → **NUMERIC(10,2)** (valores monetarios)
+  
+- ⚠️ **IMPORTANTE:** Corrección de fórmula de cálculo
+  - Fórmula INCORRECTA: `(timbradas * vpasaje) + bonos - dcto - transfer`
+  - Fórmula CORRECTA: `((timbradas - dcto) * vpasaje) - (bonos * 3000)`
+  - Trigger actualizado en base de datos
+  - JavaScript actualizado en `analista.js`
+
+#### **Campos de Formulario**
+- ✅ `tim_ini` y `tim_fin` cambiados de `type="time"` a `type="number"`
+- ✅ Etiquetas actualizadas a "Timbre Inicio/Fin"
+- ✅ Validación numérica con `min="0"` y `step="1"`
+
+#### **Terminología de Interfaz**
+- ✅ "Movimiento/Movimientos" → "Registro/Registros" en toda la UI
+- ✅ Actualizado en: `analisisRuta.html`, `cajero.html`
+- ✅ Actualizado en: `analista.js`, `cajero.js`, `api-vmov-service.js`
+- ✅ Actualizado en: `api_vmov.php` (mensajes de usuario)
+- ✅ Nombres de variables de backend mantenidos por consistencia
+
+### 🐛 Corregido
+
+#### **Errores de Datos**
+- ✅ Corrección de parseo de respuestas API anidadas
+- ✅ Validación `Array.isArray()` antes de `forEach`
+- ✅ Extracción correcta: `response.data?.data || response.data || []`
+
+#### **Errores de Interfaz**
+- ✅ Campos `tim_ini`/`tim_fin` mostrando selector de tiempo → input numérico
+- ✅ Validación de campos requeridos mejorada
+- ✅ Cálculo automático de valor en formulario
+
+#### **Errores de API**
+- ✅ Corrección de llamadas a `vmovAPI`
+- ✅ Checks de seguridad en `main.js`
+- ✅ Manejo de errores mejorado
+
+### 🗑️ Archivos Obsoletos Identificados
+
+- ⚠️ `php/test_conexion.php` - Herramienta de diagnóstico
+- ⚠️ `sql/datos_ejemplo_vmov_hev.sql` - Archivo vacío
+- ⚠️ `sql/insert_test_data.sql` - Fórmula incorrecta
+
+---
+
 ## [1.0.0] - 2025-10-27
 
 ### ✅ Añadido

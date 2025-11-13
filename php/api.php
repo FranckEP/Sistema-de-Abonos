@@ -59,6 +59,18 @@ switch ($action) {
         }
         break;
         
+    case 'estadisticas':
+        if ($method === 'GET') {
+            obtenerEstadisticas();
+        }
+        break;
+        
+    case 'verificar_abono':
+        if ($method === 'GET') {
+            verificarAbonoExistente();
+        }
+        break;
+        
     default:
         sendJsonResponse(false, null, 'Acción no válida');
 }
@@ -128,7 +140,7 @@ function crearAbono() {
         $fecha = $input['fecha'];
         $viajes = intval($input['viajes']);
         $saldo = isset($input['saldo']) ? floatval($input['saldo']) : null;
-        $abono = isset($input['abono']) ? intval($input['abono']) : 0;
+        $abono = isset($input['abono']) ? floatval($input['abono']) : 0;
         $observacion = isset($input['observacion']) ? trim($input['observacion']) : null;
         
         // Validar viajes >= 1
@@ -136,9 +148,9 @@ function crearAbono() {
             sendJsonResponse(false, null, 'El número de viajes debe ser mayor o igual a 1');
         }
         
-        // Validar abono (0 o 1)
-        if (!in_array($abono, [0, 1])) {
-            sendJsonResponse(false, null, 'El campo abono debe ser 0 o 1');
+        // Validar que abono sea un número no negativo
+        if ($abono < 0) {
+            sendJsonResponse(false, null, 'El valor del abono no puede ser negativo');
         }
         
         $sql = "INSERT INTO caja_abonos (cedula_emp, fecha, viajes, saldo, abono, observacion) 
@@ -150,7 +162,7 @@ function crearAbono() {
         $stmt->bindValue(':fecha', $fecha, PDO::PARAM_STR);
         $stmt->bindValue(':viajes', $viajes, PDO::PARAM_INT);
         $stmt->bindValue(':saldo', $saldo, PDO::PARAM_STR);
-        $stmt->bindValue(':abono', $abono, PDO::PARAM_INT);
+        $stmt->bindValue(':abono', $abono, PDO::PARAM_STR);
         $stmt->bindValue(':observacion', $observacion, PDO::PARAM_STR);
         $stmt->execute();
         
@@ -200,11 +212,11 @@ function actualizarAbono() {
         }
         
         if (isset($input['abono'])) {
-            if (!in_array($input['abono'], [0, 1])) {
-                sendJsonResponse(false, null, 'El campo abono debe ser 0 o 1');
+            if (floatval($input['abono']) < 0) {
+                sendJsonResponse(false, null, 'El valor del abono no puede ser negativo');
             }
             $campos[] = "abono = :abono";
-            $valores[':abono'] = intval($input['abono']);
+            $valores[':abono'] = floatval($input['abono']);
         }
         
         if (isset($input['observacion'])) {
@@ -340,6 +352,99 @@ function listarAbonosPorFecha() {
     } catch (PDOException $e) {
         error_log("Error al listar abonos por fecha: " . $e->getMessage());
         sendJsonResponse(false, null, 'Error al obtener los abonos');
+    }
+}
+
+/**
+ * Obtener estadísticas del dashboard
+ */
+function obtenerEstadisticas() {
+    $pdo = getConnection();
+    if (!$pdo) {
+        sendJsonResponse(false, null, 'Error de conexión a la base de datos');
+    }
+    
+    try {
+        // Obtener estadísticas generales
+        $sql = "SELECT 
+                    COUNT(*) as total_abonos,
+                    SUM(abono) as valor_total_abonos,
+                    AVG(abono) as promedio_abono,
+                    SUM(saldo) as saldo_total,
+                    SUM(viajes) as total_viajes
+                FROM caja_abonos";
+        
+        $stmt = $pdo->query($sql);
+        $stats = $stmt->fetch();
+        
+        // Obtener últimos 10 abonos
+        $sqlUltimos = "SELECT id, cedula_emp, fecha, viajes, saldo, abono, observacion 
+                       FROM caja_abonos 
+                       ORDER BY fecha DESC, id DESC 
+                       LIMIT 10";
+        
+        $stmtUltimos = $pdo->query($sqlUltimos);
+        $ultimosAbonos = $stmtUltimos->fetchAll();
+        
+        sendJsonResponse(true, [
+            'total_abonos' => (int)$stats['total_abonos'],
+            'valor_total_abonos' => (float)$stats['valor_total_abonos'],
+            'promedio_abono' => (float)$stats['promedio_abono'],
+            'saldo_total' => (float)$stats['saldo_total'],
+            'total_viajes' => (int)$stats['total_viajes'],
+            'ultimos_abonos' => $ultimosAbonos
+        ], 'Estadísticas obtenidas exitosamente');
+        
+    } catch (PDOException $e) {
+        error_log("Error al obtener estadísticas: " . $e->getMessage());
+        sendJsonResponse(false, null, 'Error al obtener estadísticas');
+    }
+}
+
+/**
+ * Verificar si ya existe un abono para un empleado en una fecha específica
+ */
+function verificarAbonoExistente() {
+    $pdo = getConnection();
+    if (!$pdo) {
+        sendJsonResponse(false, null, 'Error de conexión a la base de datos');
+    }
+    
+    try {
+        $cedula_emp = isset($_GET['cedula_emp']) ? intval($_GET['cedula_emp']) : 0;
+        $fecha = isset($_GET['fecha']) ? $_GET['fecha'] : null;
+        
+        if (!$cedula_emp || !$fecha) {
+            sendJsonResponse(false, null, 'Parámetros cedula_emp y fecha son requeridos');
+        }
+        
+        $sql = "SELECT id, cedula_emp, fecha, viajes, saldo, abono, observacion 
+                FROM caja_abonos 
+                WHERE cedula_emp = :cedula_emp AND fecha = :fecha 
+                LIMIT 1";
+        
+        $stmt = $pdo->prepare($sql);
+        $stmt->bindValue(':cedula_emp', $cedula_emp, PDO::PARAM_INT);
+        $stmt->bindValue(':fecha', $fecha, PDO::PARAM_STR);
+        $stmt->execute();
+        
+        $abono = $stmt->fetch();
+        
+        if ($abono) {
+            sendJsonResponse(true, [
+                'existe' => true,
+                'abono' => $abono
+            ], 'Abono encontrado');
+        } else {
+            sendJsonResponse(true, [
+                'existe' => false,
+                'abono' => null
+            ], 'No existe abono');
+        }
+        
+    } catch (PDOException $e) {
+        error_log("Error al verificar abono: " . $e->getMessage());
+        sendJsonResponse(false, null, 'Error al verificar abono');
     }
 }
 
